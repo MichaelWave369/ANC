@@ -30,6 +30,8 @@ and [collaboration notes](docs/ANCHOR_COLLABORATION.md). These are not live
 payment integrations; no native ANC currency, custody or spending authority.
 [Phase II coherence scoring ablation](docs/ANC_ANCHOR_P2_ABLATION.md) compares actual ANC metrics against simpler baselines without assuming fraud detection efficacy.
 
+The [Phi Economic Mesh P2 contract](docs/ANC_PHI_ECONOMIC_MESH_P2.md) establishes bounded synthetic pocket observations and explicit unknown coverage, inspired by NBGPocketMesh and AlterMath. No integrated runtime or payment authority.
+
 ## Where ANC fits in the Phi ecosystem
 
 ```text

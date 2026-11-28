@@ -1,0 +1,38 @@
+name: ANC Rust evidence R6c1 semantics
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  semantics:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-r4.txt
+      - run: rustup toolchain install 1.85.0 --profile minimal
+      - run: cargo +1.85.0 fetch --locked --manifest-path crates/anc-evidence/Cargo.toml
+      - run: cargo +1.85.0 test --locked --offline --manifest-path crates/anc-evidence/Cargo.toml
+      - run: cargo +1.85.0 build --locked --offline --manifest-path crates/anc-evidence/Cargo.toml --example semantics_conformance
+      - name: Compare nested risk semantics
+        shell: bash
+        run: |
+          mkdir -p build/rust-r6c1
+          binary=crates/anc-evidence/target/debug/examples/semantics_conformance
+          if [ "$RUNNER_OS" = "Windows" ]; then binary="$binary.exe"; fi
+          python -m validation.rust_evidence_r6c1 --binary "$binary" > build/rust-r6c1/report.json
+          git rev-parse HEAD > build/rust-r6c1/commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-r6c1-semantics-${{ matrix.os }}
+          path: build/rust-r6c1/

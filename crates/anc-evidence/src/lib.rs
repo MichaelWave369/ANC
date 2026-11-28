@@ -173,3 +173,6 @@ pub fn bind(wire:&[u8],proposal:&[u8],trust:&Trust<'_>)->Result<BoundSignature,&
     Ok(BoundSignature{digest,issuer:trust.issuer.into(),audience:trust.audience.into(),
         key_id:trust.key_id.into(),nonce:nonce.into()})
 }
+
+/// R6c1: complete nested semantics for the restricted UTC wire profile.
+pub mod semantics;

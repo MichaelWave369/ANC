@@ -1,0 +1,36 @@
+name: ANC Rust relational R4b parity
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  relational:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: rustup toolchain install 1.85.0 --profile minimal
+      - run: cargo +1.85.0 fetch --locked --manifest-path crates/anc-evidence-wire/Cargo.toml
+      - run: cargo +1.85.0 build --locked --offline --manifest-path crates/anc-evidence-wire/Cargo.toml --example relational_conformance
+      - name: Compare native graph and independent oracle
+        shell: bash
+        run: |
+          mkdir -p build/rust-r4b
+          binary=crates/anc-evidence-wire/target/debug/examples/relational_conformance
+          if [ "$RUNNER_OS" = "Windows" ]; then binary="$binary.exe"; fi
+          python -m validation.rust_relational_r4b --binary "$binary" > build/rust-r4b/report.json
+          git rev-parse HEAD > build/rust-r4b/commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-r4b-relational-${{ matrix.os }}
+          path: build/rust-r4b/

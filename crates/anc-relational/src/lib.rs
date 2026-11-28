@@ -12,6 +12,10 @@ pub struct Junction {
     times: Vec<u64>,
 }
 
+impl Junction {
+    pub fn occurrence_times(&self)->&[u64]{&self.times}
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Structure {
     pub scoped_vertices: usize,
@@ -68,6 +72,11 @@ impl Graph {
 
     pub fn junction(&self, a:Leaf,b:Leaf)->Option<&Junction>{
         self.edges.get(&(a,b))
+    }
+
+    /// Deterministic iteration over observed directed edges.
+    pub fn junctions(&self)->impl Iterator<Item=(&(Leaf,Leaf),&Junction)>{
+        self.edges.iter()
     }
 
     /// Weak and strong components of observed edges. Isolated scoped

@@ -1,6 +1,6 @@
 [workspace]
 members = ["crates/anc-core", "crates/anc-pocket-mesh", "crates/anc-relational", "crates/anc-keyhole"]
-exclude = ["crates/anc-evidence-wire"]
+exclude = ["crates/anc-evidence-wire", "crates/anc-signature"]
 resolver = "2"
 
 [workspace.package]

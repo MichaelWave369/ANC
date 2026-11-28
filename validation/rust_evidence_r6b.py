@@ -63,7 +63,7 @@ def run(binary):
         reject("trust_"+field,trust={**config,field:value})
     for field,value in (("amount_atomic","1"),("payee","other"),("expires_at",t+1),
                         ("amount_atomic","0"),("amount_atomic",str(2**256))):
-        reject("proposal_"+field+"_"+value,prop={**p,field:value})
+        reject(f"proposal_{field}_{value}",prop={**p,field:value})
     for layer,field,value in (("advisory","authority_granted",True),("advisory","proposal_digest","b"*64),
             ("risk","authority_granted",True),("risk","request_id","b"*64),("risk","scope","post_service"),
             ("risk","signal_count",True),("risk","anchor_integrity",2)):

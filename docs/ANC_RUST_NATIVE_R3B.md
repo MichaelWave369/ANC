@@ -6,12 +6,15 @@ funds. This is an isolated fixture CLI/library, not a public service.
 The existing dependency-free workspace is unchanged except for explicitly
 excluding this independent workspace. Direct dependency versions are pinned
 (serde 1.0.219, serde_json 1.0.140, RustCrypto sha2 0.10.9).
-Because no local compiler/resolver was available when this change was made,
-the first CI run resolves a candidate lock, builds with --locked, and uploads
-the lock for review. **Transitive lock is not yet committed or audited;
-reproducible build gate remains open.** Compare the Windows/Linux lockfiles,
-review MSRV, checksums, licenses and advisories, commit a reviewed lock before
-runtime adoption. Existing root Cargo.lock remains valid. CI uses Rust 1.85.0.
+The candidate lock from run 46127491420 was recovered from both Windows
+and Ubuntu artifacts (15256247449 and 15255699761). Identical lock bytes
+SHA-256 08227226d5cb1c772fbf6fb55337b3d9ebfd5bacbe26ce6ac225a83e6bb17028;
+artifact commit e7aa2ddd409a0f397e4f2b959f4e4fdc3d5333f5 has the same tree
+as the R3b merge. Parsed reports match, including native_stricter negative
+zero. The lock is now pinned, CI fetches --locked and builds --locked
+--offline. Independent vulnerability/license/supply-chain audit and rerun
+remain required before runtime adoption. Existing root Cargo.lock remains
+valid. CI uses Rust 1.85.0.
 
 Strict recursive serde visitor rejects duplicate decoded keys, including
 escaped aliases, limits collection sizes, and requires UTF-8. Exact objects
@@ -27,8 +30,8 @@ equivalent. No RFC 8785 or full arbitrary JSON conformance.
 
 Run from root:
 
-    cargo +1.85.0 generate-lockfile --manifest-path crates/anc-evidence-wire/Cargo.toml
-    cargo +1.85.0 build --locked --manifest-path crates/anc-evidence-wire/Cargo.toml
+    cargo +1.85.0 fetch --locked --manifest-path crates/anc-evidence-wire/Cargo.toml
+    cargo +1.85.0 build --locked --offline --manifest-path crates/anc-evidence-wire/Cargo.toml
     python -m validation.rust_mesh_r3b --binary crates/anc-evidence-wire/target/debug/anc-evidence-wire
 
 Append .exe on Windows. The binary reads a separate bounded local context

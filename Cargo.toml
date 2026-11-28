@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/anc-core", "crates/anc-pocket-mesh"]
+members = ["crates/anc-core", "crates/anc-pocket-mesh", "crates/anc-relational"]
 exclude = ["crates/anc-evidence-wire"]
 resolver = "2"
 

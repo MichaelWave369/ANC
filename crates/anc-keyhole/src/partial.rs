@@ -4,7 +4,7 @@ use anc_core::{Leaf, MAX_EVENTS, MAX_LEAVES};
 use std::collections::BTreeSet;
 
 #[derive(Debug,Clone,Copy,PartialEq,Eq)]
-pub enum Policy { Fixed, Random, Degree, Coverage, Frontier }
+pub enum Policy { Fixed, Random, Degree, Coverage, Frontier, Alternating, Continuity }
 
 #[derive(Debug,Clone,Copy,PartialEq,Eq)]
 pub struct Request { pub pocket:Leaf, pub max_records:usize }
@@ -20,7 +20,26 @@ fn valid(scope:&BTreeSet<Leaf>,e:Edge)->bool{
     e.0!=e.1 && scope.contains(&e.0) && scope.contains(&e.1)
 }
 fn incident(e:Edge,p:Leaf)->bool{e.0==p||e.1==p}
+#[derive(Debug,Clone,Copy,PartialEq,Eq)]
+pub enum PriorState { Insufficient, LowAgreement, HighAgreement }
+
 impl PartialSelector{
+    /// Descriptive agreement among distinct returned edges, not a
+    /// population estimate. Empty/unavailable reports are not negatives.
+    pub fn prior_state(&self)->PriorState{
+        if self.recovered.len()<3{return PriorState::Insufficient;}
+        let matches=self.recovered.intersection(&self.prior).count();
+        if 2*matches>=self.recovered.len(){PriorState::HighAgreement}
+        else{PriorState::LowAgreement}
+    }
+    pub fn uses_exploration(&self)->bool{
+        match self.policy{
+            Policy::Alternating=>self.attempted.len()%2==0,
+            Policy::Continuity=>self.attempted.len()%3==0 ||
+                self.prior_state()!=PriorState::HighAgreement,
+            _=>false,
+        }
+    }
     pub fn new(scope:&[Leaf],prior:&[Edge],order:&[Leaf],policy:Policy,
         query_budget:usize,record_budget:usize)->Result<Self,&'static str>{
         let s:BTreeSet<_>=scope.iter().copied().collect();
@@ -40,7 +59,7 @@ impl PartialSelector{
         let eligible=|p:&Leaf|!self.attempted.contains(p);
         let selected=if self.policy==Policy::Fixed{
             self.scope.iter().copied().find(eligible)
-        }else if self.policy==Policy::Random{
+        }else if self.policy==Policy::Random||self.uses_exploration(){
             self.order.iter().copied().find(eligible)
         }else{
             // All adaptive policies use the same externally supplied tie
@@ -53,7 +72,7 @@ impl PartialSelector{
                 let frontier=self.recovered.iter().filter(|&&e|incident(e,p)).count();
                 let score=match self.policy{
                     Policy::Degree=>prior_degree,
-                    Policy::Coverage=>uncovered,
+                    Policy::Coverage|Policy::Alternating|Policy::Continuity=>uncovered,
                     Policy::Frontier=>uncovered+frontier,
                     _=>unreachable!(),
                 };
@@ -128,6 +147,48 @@ mod tests{
         assert_eq!((s.records(),s.available(),s.recovered().len()),(0,0,0));
         s.observe(a,Observation::Unavailable).unwrap();
         assert_eq!(s.next().unwrap(),None);
+    }
+    #[test]
+    fn continuity_distinct_evidence_and_empty_replies(){
+        let scope=[p(1),p(2),p(3),p(4),p(5),p(6)];
+        let prior=[(p(1),p(2)),(p(1),p(3)),(p(1),p(4)),(p(5),p(6)),(p(6),p(5))];
+        let mut s=PartialSelector::new(&scope,&prior,&scope,Policy::Continuity,6,12).unwrap();
+        assert_eq!(s.prior_state(),PriorState::Insufficient);
+        let a=s.next().unwrap().unwrap();
+        assert_eq!(a.pocket,p(1));
+        s.observe(a,Observation::Reported(prior[..3].to_vec())).unwrap();
+        assert_eq!(s.prior_state(),PriorState::HighAgreement);
+        assert!(!s.uses_exploration());
+        let b=s.next().unwrap().unwrap();
+        assert_eq!(b.pocket,p(5));
+        s.observe(b,Observation::Unavailable).unwrap();
+        assert_eq!(s.prior_state(),PriorState::HighAgreement);
+        let c=s.next().unwrap().unwrap();
+        assert_eq!(c.pocket,p(6));
+        s.observe(c,Observation::Reported(vec![(p(6),p(1)),(p(6),p(2)),(p(6),p(3))])).unwrap();
+        assert_eq!(s.prior_state(),PriorState::HighAgreement); // exactly half
+        assert!(s.uses_exploration()); // forced exploration at attempt index 3
+        let d=s.next().unwrap().unwrap();
+        assert_eq!(d.pocket,p(2));
+        s.observe(d,Observation::Reported(vec![(p(2),p(3)),(p(1),p(2))])).unwrap();
+        assert_eq!(s.prior_state(),PriorState::LowAgreement);
+        assert!(s.uses_exploration());
+    }
+    #[test]
+    fn agreement_abstains_on_repeated_single_edge(){
+        let scope=[p(1),p(2),p(3),p(4)];
+        let prior=[(p(1),p(2))];
+        let mut s=PartialSelector::new(&scope,&prior,&scope,Policy::Continuity,4,8).unwrap();
+        for _ in 0..2{
+            let r=s.next().unwrap().unwrap();
+            s.observe(r,Observation::Reported(prior.to_vec())).unwrap();
+        }
+        assert_eq!(s.records(),2);
+        assert_eq!(s.recovered().len(),1);
+        assert_eq!(s.prior_state(),PriorState::Insufficient);
+        let r=s.next().unwrap().unwrap();
+        s.observe(r,Observation::Reported(vec![])).unwrap();
+        assert_eq!(s.prior_state(),PriorState::Insufficient);
     }
     #[test]
     fn zero_disclosure_budget(){

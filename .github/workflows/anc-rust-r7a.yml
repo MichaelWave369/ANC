@@ -1,0 +1,53 @@
+name: ANC Rust Python R7a binding
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  binding:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.11', '3.12', '3.13']
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install maturin==1.8.3
+      - run: rustup toolchain install 1.85.0 --profile minimal
+      - name: Candidate lock (pin after artifact comparison)
+        shell: bash
+        run: |
+          if [ ! -f crates/anc-python/Cargo.lock ]; then
+            cargo +1.85.0 generate-lockfile --manifest-path crates/anc-python/Cargo.toml
+          fi
+      - run: cargo +1.85.0 fetch --locked --manifest-path crates/anc-python/Cargo.toml
+      - name: Build and install actual native extension
+        shell: bash
+        env:
+          RUSTUP_TOOLCHAIN: 1.85.0
+        run: |
+          python -m maturin build --locked --offline --manifest-path crates/anc-python/Cargo.toml --interpreter python --out build/r7a-wheels
+          python -m pip install --no-deps --no-index --find-links build/r7a-wheels anc-native==0.1.0
+      - name: Native/Python comparison
+        shell: bash
+        run: |
+          mkdir -p build/rust-r7a
+          python -m validation.rust_python_r7a > build/rust-r7a/report.json
+          git rev-parse HEAD > build/rust-r7a/commit.txt
+          cp crates/anc-python/Cargo.lock build/rust-r7a/Cargo.lock
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-r7a-python-${{ matrix.os }}-${{ matrix.python }}
+          path: |
+            build/rust-r7a/
+            build/r7a-wheels/

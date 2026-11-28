@@ -170,3 +170,6 @@ pub fn parse_snapshot(bytes:&[u8],ctx:&Context)->Result<Observation,&'static str
     let digest=format!("{:x}",h.finalize());
     Ok(Observation{canonical,digest,mesh,context:ctx.clone(),coverage,events})
 }
+
+/// Shared read-only report serialization.
+pub mod report;

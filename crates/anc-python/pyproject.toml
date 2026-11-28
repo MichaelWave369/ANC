@@ -1,0 +1,13 @@
+[build-system]
+requires = ["maturin==1.8.3"]
+build-backend = "maturin"
+
+[project]
+name = "anc-native"
+version = "0.1.0"
+description = "Experimental read-only ANC native Pocket Mesh binding"
+requires-python = ">=3.11,<3.14"
+license = { text = "MIT" }
+
+[tool.maturin]
+module-name = "_anc_native"

@@ -1,0 +1,18 @@
+[package]
+name = "anc-python"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+publish = false
+
+[workspace]
+resolver = "2"
+
+[lib]
+name = "_anc_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+anc-evidence-wire = { path = "../anc-evidence-wire" }
+pyo3 = { version = "=0.23.5", features = ["extension-module"] }

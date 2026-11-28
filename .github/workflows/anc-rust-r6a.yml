@@ -1,0 +1,47 @@
+name: ANC Rust signature R6a
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  signature:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-r4.txt
+      - run: rustup toolchain install 1.85.0 --profile minimal
+      - name: Resolve candidate lock if absent
+        shell: bash
+        run: |
+          if [ ! -f crates/anc-signature/Cargo.lock ]; then
+            cargo +1.85.0 generate-lockfile --manifest-path crates/anc-signature/Cargo.toml
+          fi
+      - run: cargo +1.85.0 fetch --locked --manifest-path crates/anc-signature/Cargo.toml
+      - run: cargo +1.85.0 test --locked --offline --manifest-path crates/anc-signature/Cargo.toml
+      - run: cargo +1.85.0 build --locked --offline --manifest-path crates/anc-signature/Cargo.toml
+      - name: Compare signed Python vectors
+        shell: bash
+        run: |
+          mkdir -p build/rust-r6a
+          binary=crates/anc-signature/target/debug/anc-signature
+          if [ "$RUNNER_OS" = "Windows" ]; then binary="$binary.exe"; fi
+          python -m validation.rust_signature_r6a --binary "$binary" > build/rust-r6a/report.json
+          git rev-parse HEAD > build/rust-r6a/commit.txt
+          cp crates/anc-signature/Cargo.lock build/rust-r6a/Cargo.lock
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-r6a-signature-${{ matrix.os }}
+          path: build/rust-r6a/

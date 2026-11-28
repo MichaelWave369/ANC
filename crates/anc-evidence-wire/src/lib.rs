@@ -94,11 +94,18 @@ pub struct Observation {
     canonical: Vec<u8>,
     digest: String,
     mesh: Mesh,
+    context: Context,
+    coverage: Vec<(Leaf,Coverage)>,
+    events: Vec<Event>,
 }
 impl Observation {
     pub fn canonical(&self)->&[u8]{&self.canonical}
     pub fn digest(&self)->&str{&self.digest}
     pub fn mesh(&self)->&Mesh{&self.mesh}
+    /// Optional analysis of the same validated snapshot, never a new input.
+    pub fn relational(&self)->Result<anc_relational::Graph,&'static str>{
+        anc_relational::Graph::build(&self.context,&self.coverage,&self.events)
+    }
     pub fn authority_granted(&self)->bool{false}
     pub fn evidence_verified(&self)->bool{false}
     pub fn real_funds(&self)->bool{false}
@@ -161,5 +168,5 @@ pub fn parse_snapshot(bytes:&[u8],ctx:&Context)->Result<Observation,&'static str
     h.update([0u8]);
     h.update(&canonical);
     let digest=format!("{:x}",h.finalize());
-    Ok(Observation{canonical,digest,mesh})
+    Ok(Observation{canonical,digest,mesh,context:ctx.clone(),coverage,events})
 }

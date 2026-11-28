@@ -12,6 +12,7 @@ version = "0.1.0"
 dependencies = [
  "anc-core",
  "anc-pocket-mesh",
+ "anc-relational",
  "serde",
  "serde_json",
  "sha2",
@@ -22,6 +23,14 @@ name = "anc-pocket-mesh"
 version = "0.1.0"
 dependencies = [
  "anc-core",
+]
+
+[[package]]
+name = "anc-relational"
+version = "0.1.0"
+dependencies = [
+ "anc-core",
+ "anc-pocket-mesh",
 ]
 
 [[package]]

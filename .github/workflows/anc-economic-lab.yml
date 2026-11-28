@@ -1,0 +1,25 @@
+name: ANC economic lab R3
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lab:
+    name: ANC economic lab / Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m unittest -v tests.test_economic_lab tests.test_mpay_quote_adapter tests.test_economic_contract tests.test_phishield_contract
+      - run: python -m anc.integrations.economic_lab

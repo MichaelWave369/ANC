@@ -1,0 +1,10 @@
+[package]
+name = "anc-relational"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+anc-core = { path = "../anc-core" }
+anc-pocket-mesh = { path = "../anc-pocket-mesh" }

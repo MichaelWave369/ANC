@@ -12,3 +12,11 @@ version = "0.1.0"
 dependencies = [
  "anc-core",
 ]
+
+[[package]]
+name = "anc-relational"
+version = "0.1.0"
+dependencies = [
+ "anc-core",
+ "anc-pocket-mesh",
+]

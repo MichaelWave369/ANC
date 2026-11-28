@@ -22,13 +22,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: rustup toolchain install 1.85.0 --profile minimal
-      - name: Resolve candidate lock if absent
-        shell: bash
-        run: |
-          if [ ! -f crates/anc-evidence-wire/Cargo.lock ]; then
-            cargo +1.85.0 generate-lockfile --manifest-path crates/anc-evidence-wire/Cargo.toml
-          fi
-      - run: cargo +1.85.0 build --manifest-path crates/anc-evidence-wire/Cargo.toml --locked
+      - run: cargo +1.85.0 fetch --locked --manifest-path crates/anc-evidence-wire/Cargo.toml
+      - run: cargo +1.85.0 build --manifest-path crates/anc-evidence-wire/Cargo.toml --locked --offline
       - name: Differential raw wire tests
         shell: bash
         run: |

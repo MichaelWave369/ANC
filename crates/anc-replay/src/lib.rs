@@ -56,6 +56,14 @@ fn check_schema(db:&Connection)->Result<(),Error>{
     if triggers!=0{return Err(Error::InvalidJournal);}
     Ok(())
 }
+fn check_durability(db:&Connection)->Result<(),Error>{
+    let mode:String=db.query_row("PRAGMA main.journal_mode",[],|r|r.get(0))?;
+    let synchronous:i64=db.query_row("PRAGMA main.synchronous",[],|r|r.get(0))?;
+    if !matches!(mode.as_str(),"delete"|"truncate"|"persist"|"wal")||synchronous<2{
+        return Err(Error::InvalidJournal);
+    }
+    Ok(())
+}
 fn connection(path:&Path,create:bool)->Result<Connection,Error>{
     // No in-memory fallback, URI parameters or implicit creation at acceptance.
     if path.as_os_str().is_empty()||path==Path::new(":memory:"){return Err(Error::InvalidJournal);}
@@ -64,10 +72,7 @@ fn connection(path:&Path,create:bool)->Result<Connection,Error>{
     let db=Connection::open_with_flags(path,flags)?;
     db.busy_timeout(Duration::from_secs(5))?;
     db.pragma_update(None,"synchronous","FULL")?;
-    let mode:String=db.query_row("PRAGMA main.journal_mode",[],|r|r.get(0))?;
-    if !matches!(mode.as_str(),"delete"|"truncate"|"persist"|"wal"){
-        return Err(Error::InvalidJournal);
-    }
+    check_durability(&db)?;
     Ok(db)
 }
 impl Journal{
@@ -92,10 +97,28 @@ impl Journal{
     /// is the caller's captured instant, not resampled during lock waits.
     pub fn accept(&mut self,wire:&[u8],proposal:&[u8],trust:&Trust<'_>)
         ->Result<AcceptedEvidence,Error>{
-        let advisory=validate(wire,proposal,trust).map_err(Error::InvalidEvidence)?;
-        let b=advisory.binding();
+        // Legacy captured-clock fixture API. Use accept_with_clock for a
+        // fresh trusted time sample after writer lock acquisition.
+        self.accept_with_clock(wire,proposal,trust,||Ok(trust.now))
+    }
+    /// Validate once before locking, then revalidate with an independently
+    /// sampled integer UTC clock while holding the writer lock.
+    /// The callback must be trusted, bounded, and non-reentrant. This is
+    /// a claim-time check, not a guarantee at a later execution/commit time.
+    pub fn accept_with_clock<F>(&mut self,wire:&[u8],proposal:&[u8],trust:&Trust<'_>,clock:F)
+        ->Result<AcceptedEvidence,Error>
+    where F:FnOnce()->Result<u64,&'static str>{
+        validate(wire,proposal,trust).map_err(Error::InvalidEvidence)?;
         let tx=self.db.transaction_with_behavior(TransactionBehavior::Immediate)?;
         check_schema(&tx)?;
+        check_durability(&tx)?;
+        let now=clock().map_err(Error::InvalidEvidence)?;
+        if now<trust.now{return Err(Error::InvalidEvidence("clock regressed"));}
+        let fresh=Trust{issuer:trust.issuer,audience:trust.audience,key_id:trust.key_id,
+            public_key:trust.public_key,not_before:trust.not_before,not_after:trust.not_after,
+            revoked:trust.revoked,now};
+        let advisory=validate(wire,proposal,&fresh).map_err(Error::InvalidEvidence)?;
+        let b=advisory.binding();
         match tx.execute(
             "INSERT INTO main.anc_evidence_seen (issuer,nonce,audience,proposal_digest) VALUES (?1,?2,?3,?4)",
             params![b.issuer(),b.nonce(),b.audience(),b.proposal_digest()]){
@@ -113,6 +136,12 @@ impl Journal{
 #[cfg(test)]
 mod tests{
     use super::*;
+    #[test]
+    fn rejects_unsafe_durability_settings(){
+        let db=Connection::open_in_memory().unwrap();
+        db.pragma_update(None,"synchronous","FULL").unwrap();
+        assert!(matches!(check_durability(&db),Err(Error::InvalidJournal)));
+    }
     #[test]
     fn rejects_ephemeral_paths(){
         assert!(matches!(Journal::open_existing(Path::new(":memory:")),Err(Error::InvalidJournal)));

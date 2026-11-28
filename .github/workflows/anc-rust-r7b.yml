@@ -1,0 +1,47 @@
+name: ANC Rust Python R7b relational binding
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  binding:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.11', '3.12', '3.13']
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install maturin==1.8.3
+      - run: rustup toolchain install 1.85.0 --profile minimal
+      - run: cargo +1.85.0 fetch --locked --manifest-path crates/anc-python/Cargo.toml
+      - name: Build and install actual native extension
+        shell: bash
+        env:
+          RUSTUP_TOOLCHAIN: 1.85.0
+        run: |
+          python -m maturin build --locked --offline --manifest-path crates/anc-python/Cargo.toml --interpreter python --out build/r7b-wheels
+          python -m pip install --no-deps --no-index --find-links build/r7b-wheels anc-native==0.1.0
+      - name: Native/Python comparison
+        shell: bash
+        run: |
+          mkdir -p build/rust-r7b
+          python -m validation.rust_python_r7b > build/rust-r7b/report.json
+          git rev-parse HEAD > build/rust-r7b/commit.txt
+          cp crates/anc-python/Cargo.lock build/rust-r7b/Cargo.lock
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-r7b-python-${{ matrix.os }}-${{ matrix.python }}
+          path: |
+            build/rust-r7b/
+            build/r7b-wheels/

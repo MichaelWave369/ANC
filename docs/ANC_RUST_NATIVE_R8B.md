@@ -29,7 +29,7 @@ security sandbox against malicious same-origin code or module bytes.
 Caller must trust module provenance. No fallback or network/storage
 operations from application code.
 
-Real Chromium CI via Playwright 1.51.1; local fixture HTTP server
+Real Chromium CI via Playwright 1.51.0; local fixture HTTP server
 with CSP default-src none, script-src self + wasm-unsafe-eval,
 worker-src self, connect-src none. Load worker online first; run all
 seven paired Python reference fixtures offline with zero observed

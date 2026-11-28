@@ -28,7 +28,7 @@ jobs:
         run: |
           wasm-bindgen --target web --out-dir crates/anc-wasm/js/generated crates/anc-wasm/target/wasm32-unknown-unknown/release/anc_wasm.wasm
           printf '{"type":"module"}\n' > crates/anc-wasm/js/generated/package.json
-      - run: python -m pip install playwright==1.51.1
+      - run: python -m pip install playwright==1.51.0
       - run: python -m playwright install --with-deps chromium
       - name: Compare actual browser worker execution with Python reports
         run: |

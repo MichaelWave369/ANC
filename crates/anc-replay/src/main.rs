@@ -34,7 +34,13 @@ fn run()->Result<Value,&'static str>{
     let proposal=read(std::fs::File::open(&a[4]).map_err(|_|"proposal file")?)?;
     let wire=read(io::stdin().lock())?;
     let mut journal=Journal::open_existing(Path::new(&a[2])).map_err(reason)?;
-    let result=journal.accept(&wire,&proposal,&trust).map_err(reason)?;
+    // Optional fixture-only claim-time sample; production callers supply a
+    // trusted clock callback instead of a value from a request.
+    let result=if let Some(claim)=c.get("claim_now"){
+        journal.accept_with_clock(&wire,&proposal,&trust,||claim.as_u64().ok_or("clock unavailable"))
+    }else{
+        journal.accept(&wire,&proposal,&trust)
+    }.map_err(reason)?;
     let v=result.advisory();let b=v.binding();
     Ok(json!({"status":"ACCEPTED_LOCAL_EVIDENCE","profile":"restricted-r6c1-utc-ascii",
         "issuer":b.issuer(),"key_id":b.key_id(),"audience":b.audience(),

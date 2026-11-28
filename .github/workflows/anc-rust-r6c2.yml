@@ -23,12 +23,6 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements-r4.txt
       - run: rustup toolchain install 1.85.0 --profile minimal
-      - name: Resolve candidate replay lock if absent
-        shell: bash
-        run: |
-          if [ ! -f crates/anc-replay/Cargo.lock ]; then
-            cargo +1.85.0 generate-lockfile --manifest-path crates/anc-replay/Cargo.toml
-          fi
       - run: cargo +1.85.0 fetch --locked --manifest-path crates/anc-replay/Cargo.toml
       - run: cargo +1.85.0 test --locked --offline --manifest-path crates/anc-replay/Cargo.toml
       - run: cargo +1.85.0 build --locked --offline --manifest-path crates/anc-replay/Cargo.toml

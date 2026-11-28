@@ -28,6 +28,7 @@ EVM receipt observation, and offline MPay/x402/agent-reference adapters.
 See the [R9 validation and release gates](docs/ANC_ANCHOR_R9_VALIDATION.md)
 and [collaboration notes](docs/ANCHOR_COLLABORATION.md). These are not live
 payment integrations; no native ANC currency, custody or spending authority.
+[Phase II coherence scoring ablation](docs/ANC_ANCHOR_P2_ABLATION.md) compares actual ANC metrics against simpler baselines without assuming fraud detection efficacy.
 
 ## Where ANC fits in the Phi ecosystem
 

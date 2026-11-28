@@ -1,0 +1,30 @@
+name: ANC ANCHOR Phase II coherence ablation
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  ablation:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m unittest -v validation.test_anchor_coherence_p2 tests.test_economic_contract tests.test_phishield_contract
+      - run: |
+          mkdir -p build/anchor-p2
+          python -m validation.anchor_coherence_p2 > build/anchor-p2/report.json
+          git rev-parse HEAD > build/anchor-p2/anc-commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anchor-p2-ablation-python-${{ matrix.python-version }}
+          path: build/anchor-p2/

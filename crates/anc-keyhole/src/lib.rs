@@ -200,3 +200,6 @@ mod tests{
         assert_eq!(s.next().unwrap(),None);
     }
 }
+
+/// Partial-disclosure experiment, independent of the frozen R5a selector.
+pub mod partial;

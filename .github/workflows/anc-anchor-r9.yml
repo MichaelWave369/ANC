@@ -1,0 +1,46 @@
+name: ANC ANCHOR R9 validation
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  cross-repository:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: MichaelWave369/Agentora
+          ref: 13b6ad71e57771ae38c6cf8d519ce55a43d51440
+          path: .anchor-agentora
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install -r requirements-r4.txt
+      - name: Verify import origins
+        run: |
+          PYTHONPATH=.:.anchor-agentora/server python -P -c "import pathlib, anc, app; root=pathlib.Path.cwd(); assert pathlib.Path(anc.__file__).resolve()==root/'anc/__init__.py'; assert pathlib.Path(app.__file__).resolve()==root/'.anchor-agentora/server/app/__init__.py'"
+      - name: Cross-repository adversarial validation
+        run: PYTHONPATH=.:.anchor-agentora/server python -P -m unittest discover -s validation -p test_anchor_r9.py -v
+      - name: Existing Agentora integration tests against current ANC
+        run: PYTHONPATH=.:.anchor-agentora/server python -P -m unittest discover -s .anchor-agentora/tests -p test_anchor_operator_r5.py -v
+      - name: Generate deterministic trace report and dependency inventory
+        run: |
+          mkdir -p build/anchor-r9
+          python -m validation.anchor_trace_r9 > build/anchor-r9/trace-report.json
+          python -m pip freeze > build/anchor-r9/python-dependencies.txt
+          git rev-parse HEAD > build/anchor-r9/anc-commit.txt
+          git -C .anchor-agentora rev-parse HEAD > build/anchor-r9/agentora-commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anchor-r9-evidence-python-${{ matrix.python-version }}
+          path: build/anchor-r9/

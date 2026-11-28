@@ -20,6 +20,15 @@ ANC began as a coherence-weighted cryptocurrency **simulation**. Its active engi
 
 Key source: [core models](anc/core/models.py) · [detectors](anc/detectors) · [integration adapters](anc/integrations) · [simulators](anchor_sim_v0_3.py)
 
+## Operation ANCHOR — agent economic evidence research
+
+ANCHOR extends ANC with experimental economic proposal binding, signed
+advisories, synthetic ledgers, a local Agentora operator harness, restricted
+EVM receipt observation, and offline MPay/x402/agent-reference adapters.
+See the [R9 validation and release gates](docs/ANC_ANCHOR_R9_VALIDATION.md)
+and [collaboration notes](docs/ANCHOR_COLLABORATION.md). These are not live
+payment integrations; no native ANC currency, custody or spending authority.
+
 ## Where ANC fits in the Phi ecosystem
 
 ```text
@@ -95,7 +104,7 @@ Some other test modules use `pytest`; install the appropriate test tooling befor
 ANC does **not** yet provide:
 
 - Production-ready malware detection, proof that prompts are safe, or a substitute for code review and sandboxing.
-- Signed risk attestations, authenticated remote transport, replay-resistant service channels, or trusted execution enforcement.
+- Authenticated remote transport, distributed replay-resistant service channels, or trusted execution enforcement. ANCHOR R4 provides local signed economic evidence and a single-domain replay journal, not a deployed trust service.
 - Real PhiID token verification, live service authorization, a deployed PhiShield gateway, or a hosted security observatory.
 - A functioning cryptocurrency network, tradable token, mainnet, or network-wide consensus finality.
 

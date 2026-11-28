@@ -1,0 +1,35 @@
+name: ANC Rust native R3a parity
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  parity:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: rustup toolchain install 1.85.0 --profile minimal
+      - run: cargo +1.85.0 build --locked --offline -p anc-pocket-mesh --example p2_conformance
+      - name: Run cross-language comparisons
+        shell: bash
+        run: |
+          mkdir -p build/rust-r3a
+          binary=target/debug/examples/p2_conformance
+          if [ "$RUNNER_OS" = "Windows" ]; then binary="$binary.exe"; fi
+          python -m validation.rust_mesh_r3a --binary "$binary" > build/rust-r3a/report.json
+          git rev-parse HEAD > build/rust-r3a/commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-r3a-parity-${{ matrix.os }}
+          path: build/rust-r3a/

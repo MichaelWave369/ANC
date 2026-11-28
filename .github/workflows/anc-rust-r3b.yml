@@ -1,0 +1,44 @@
+name: ANC Rust native R3b wire
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  wire:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: rustup toolchain install 1.85.0 --profile minimal
+      - name: Resolve candidate lock if absent
+        shell: bash
+        run: |
+          if [ ! -f crates/anc-evidence-wire/Cargo.lock ]; then
+            cargo +1.85.0 generate-lockfile --manifest-path crates/anc-evidence-wire/Cargo.toml
+          fi
+      - run: cargo +1.85.0 build --manifest-path crates/anc-evidence-wire/Cargo.toml --locked
+      - name: Differential raw wire tests
+        shell: bash
+        run: |
+          mkdir -p build/rust-r3b
+          binary=crates/anc-evidence-wire/target/debug/anc-evidence-wire
+          if [ "$RUNNER_OS" = "Windows" ]; then binary="$binary.exe"; fi
+          python -m validation.rust_mesh_r3b --binary "$binary" > build/rust-r3b/report.json
+          git rev-parse HEAD > build/rust-r3b/commit.txt
+          cp crates/anc-evidence-wire/Cargo.lock build/rust-r3b/Cargo.lock
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-r3b-wire-${{ matrix.os }}
+          path: build/rust-r3b/

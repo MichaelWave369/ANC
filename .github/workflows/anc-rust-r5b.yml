@@ -1,0 +1,36 @@
+name: ANC Rust Keyhole R5b partial
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  partial:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: rustup toolchain install 1.85.0 --profile minimal
+      - run: cargo +1.85.0 test --locked --offline -p anc-keyhole
+      - run: cargo +1.85.0 build --locked --offline -p anc-keyhole --example partial_lab
+      - name: Paired partial disclosure study
+        shell: bash
+        run: |
+          mkdir -p build/rust-r5b
+          binary=target/debug/examples/partial_lab
+          if [ "$RUNNER_OS" = "Windows" ]; then binary="$binary.exe"; fi
+          python -m validation.rust_keyhole_r5b --binary "$binary" > build/rust-r5b/report.json
+          git rev-parse HEAD > build/rust-r5b/commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-r5b-keyhole-${{ matrix.os }}
+          path: build/rust-r5b/

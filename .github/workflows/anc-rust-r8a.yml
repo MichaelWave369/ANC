@@ -1,0 +1,50 @@
+name: ANC Rust WASM R8a
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  wasm:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: rustup toolchain install 1.85.0 --profile minimal --target wasm32-unknown-unknown
+      - name: Resolve candidate lock if absent
+        run: |
+          if [ ! -f crates/anc-wasm/Cargo.lock ]; then
+            cargo +1.85.0 generate-lockfile --manifest-path crates/anc-wasm/Cargo.toml
+          fi
+      - run: cargo +1.85.0 fetch --locked --manifest-path crates/anc-wasm/Cargo.toml
+      - run: cargo +1.85.0 install wasm-bindgen-cli --version 0.2.100 --locked
+      - run: cargo +1.85.0 build --release --target wasm32-unknown-unknown --locked --offline --manifest-path crates/anc-wasm/Cargo.toml
+      - name: Build web-target ES module
+        run: |
+          wasm-bindgen --target web --out-dir crates/anc-wasm/js/generated crates/anc-wasm/target/wasm32-unknown-unknown/release/anc_wasm.wasm
+          printf '{"type":"module"}\n' > crates/anc-wasm/js/generated/package.json
+      - name: Compare actual WASM execution with independent Python reports
+        run: |
+          mkdir -p build/rust-r8a
+          python -m validation.rust_wasm_r8a --out build/rust-r8a-fixtures
+          node crates/anc-wasm/js/conformance.mjs build/rust-r8a-fixtures > build/rust-r8a/report.json
+          git rev-parse HEAD > build/rust-r8a/commit.txt
+          cp crates/anc-wasm/Cargo.lock build/rust-r8a/Cargo.lock
+          sha256sum crates/anc-wasm/js/generated/anc_wasm_bg.wasm > build/rust-r8a/wasm.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-r8a-wasm
+          path: |
+            build/rust-r8a/
+            crates/anc-wasm/js/engine.mjs
+            crates/anc-wasm/js/generated/

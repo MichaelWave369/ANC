@@ -7,7 +7,8 @@ permissions:
   contents: read
 jobs:
   wasm:
-    runs-on: ubuntu-latest
+    # Playwright 1.51.0 supports Ubuntu 24.04; latest moved to 26.04.
+    runs-on: ubuntu-24.04
     env:
       CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
     steps:

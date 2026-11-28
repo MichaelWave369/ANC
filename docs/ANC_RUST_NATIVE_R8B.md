@@ -42,3 +42,13 @@ No new Rust dependencies. Playwright/browser build is test-only;
 independent toolchain and dependency audit outstanding. Next R8c
 review browser artifacts and integration contract, then R9 controlled
 release benchmarks and PhiOS read-only integration.
+
+## CI runner compatibility
+
+Run 46201145702 installed Python Playwright 1.51.0 successfully, but
+browser installation failed on the ubuntu-latest Ubuntu 26.04 image.
+Pin the R8b browser job to ubuntu-24.04 for compatibility with the
+existing Playwright pin. Keep Chromium installation and all offline,
+CSP, timeout and conformance assertions mandatory. Other jobs and
+Rust dependency locks are unchanged. Fresh CI required; this is not
+a browser test success claim.

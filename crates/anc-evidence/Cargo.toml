@@ -1,0 +1,16 @@
+[package]
+name = "anc-evidence"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+publish = false
+
+[workspace]
+resolver = "2"
+
+[dependencies]
+anc-core = { path = "../anc-core" }
+anc-signature = { path = "../anc-signature" }
+serde_json = { version = "=1.0.140", features = ["float_roundtrip"] }
+sha2 = "=0.10.9"

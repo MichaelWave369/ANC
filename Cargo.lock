@@ -7,6 +7,13 @@ name = "anc-core"
 version = "0.1.0"
 
 [[package]]
+name = "anc-keyhole"
+version = "0.1.0"
+dependencies = [
+ "anc-core",
+]
+
+[[package]]
 name = "anc-pocket-mesh"
 version = "0.1.0"
 dependencies = [

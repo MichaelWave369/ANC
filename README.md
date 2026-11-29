@@ -41,6 +41,14 @@ See the [Native Convergence architecture and reproduction package](docs/ANC_RUST
 for measured results, exact source pins, evidence hashes and limitations.
 No automatic backend switching, live funds or payment authority.
 
+### Keyhole Projection and HARBOR
+
+[Keyhole S5b research](docs/ANC_KEYHOLE_PROJECTION_S5B.md) records bounded,
+independently admitted session-local reuse, not a production cache.
+[HARBOR M1](docs/ANC_HARBOR_M1.md) is an offline source and protocol
+review for possible MuseHub collaboration; no publication, live
+payments or verified interoperability.
+
 ## Where ANC fits in the Phi ecosystem
 
 ```text

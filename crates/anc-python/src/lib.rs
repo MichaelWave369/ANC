@@ -40,6 +40,9 @@ fn _anc_native(m:&Bound<'_,PyModule>)->PyResult<()>{
     m.add_function(wrap_pyfunction!(analyze_snapshot,m)?)?;
     m.add_function(wrap_pyfunction!(analyze_relations,m)?)?;
     m.add("RELATIONAL_API_VERSION","phi369.anc.python.r7b.v1")?;
+    // Build receipt: distinguish default Cargo dev/release assertions.
+    // Not a general optimization-level or binary provenance attestation.
+    m.add("DEBUG_ASSERTIONS",cfg!(debug_assertions))?;
     m.add("API_VERSION","phi369.anc.python.r7a.v1")?;
     Ok(())
 }

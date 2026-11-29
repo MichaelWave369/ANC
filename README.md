@@ -32,6 +32,15 @@ payment integrations; no native ANC currency, custody or spending authority.
 
 The [Phi Economic Mesh P2 contract](docs/ANC_PHI_ECONOMIC_MESH_P2.md) establishes bounded synthetic pocket observations and explicit unknown coverage, inspired by NBGPocketMesh and AlterMath. No integrated runtime or payment authority.
 
+### Native Convergence — Rust, Python, WebAssembly and PhiOS
+
+The native research path now includes ten Rust crates, explicit Python
+reference/native report selection, bounded WebAssembly browser workers,
+and an opt-in Mandala-gated [PhiOS observation service](https://github.com/MichaelWave369/PhiOS/pull/453).
+See the [Native Convergence architecture and reproduction package](docs/ANC_RUST_NATIVE_R9D.md)
+for measured results, exact source pins, evidence hashes and limitations.
+No automatic backend switching, live funds or payment authority.
+
 ## Where ANC fits in the Phi ecosystem
 
 ```text

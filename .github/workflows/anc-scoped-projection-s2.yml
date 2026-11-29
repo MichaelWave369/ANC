@@ -1,0 +1,39 @@
+name: ANC scoped projection S2 efficiency
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install maturin==1.8.3
+      - run: rustup toolchain install 1.85.0 --profile minimal
+      - run: cargo +1.85.0 fetch --locked --manifest-path crates/anc-python/Cargo.toml
+      - name: Build pinned release wheel
+        env:
+          RUSTUP_TOOLCHAIN: 1.85.0
+        run: |
+          python -m maturin build --release --locked --offline --manifest-path crates/anc-python/Cargo.toml --interpreter python --out build/s2/wheel
+          python -m pip install --no-deps --no-index --find-links build/s2/wheel anc-native==0.1.0
+      - name: Full report and selective output study
+        run: |
+          mkdir -p build/s2/receipts
+          python -m validation.native_convergence_r9d --backend rust > build/s2/receipts/full-rust.json
+          python -m validation.projection_efficiency_s2 > build/s2/receipts/report.json
+          git rev-parse HEAD > build/s2/receipts/commit.txt
+          rustc +1.85.0 -Vv > build/s2/receipts/rustc.txt
+          cp crates/anc-python/Cargo.lock build/s2/receipts/Cargo.lock
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anc-projection-s2-efficiency
+          path: build/s2/receipts/

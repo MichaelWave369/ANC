@@ -1,0 +1,44 @@
+name: ANC S5b admitted reuse study
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: MichaelWave369/PhiOS
+          ref: b85e3db7a2be3da10d9935f09cba98d557f13562
+          path: .s5-phios
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: git -C .s5-phios rev-parse HEAD | grep -Fx b85e3db7a2be3da10d9935f09cba98d557f13562
+      - run: python -m pip install maturin==1.8.3
+      - run: rustup toolchain install 1.85.0 --profile minimal
+      - run: cargo +1.85.0 fetch --locked --manifest-path crates/anc-python/Cargo.toml
+      - name: Build pinned release wheel
+        env:
+          RUSTUP_TOOLCHAIN: 1.85.0
+        run: |
+          python -m maturin build --release --locked --offline --manifest-path crates/anc-python/Cargo.toml --out /tmp/anc-s5b-wheel
+          python -m pip install --no-deps --no-index --find-links /tmp/anc-s5b-wheel anc-native==0.1.0
+      - name: Execute admitted reuse study
+        run: |
+          mkdir -p build/s5b
+          PYTHONPATH="$PWD:$PWD/.s5-phios" python -P -m validation.admitted_reuse_s5b > build/s5b/report.json
+          git rev-parse HEAD > build/s5b/anc-commit.txt
+          git -C .s5-phios rev-parse HEAD > build/s5b/phios-commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anc-admitted-reuse-s5b
+          path: build/s5b/

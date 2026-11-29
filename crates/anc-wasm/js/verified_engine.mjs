@@ -25,6 +25,8 @@ export async function createVerifiedWorkerEngine(moduleBytes,{expectedSha256,sig
         integrationVersion:INTEGRATION_VERSION,
         version:engine.version,
         moduleSha256:digest,
+        projectionVersion:engine.projectionVersion,
+        analyzeProjection:engine.analyzeProjection,
         analyzeSnapshot:engine.analyzeSnapshot,
         analyzeRelations:engine.analyzeRelations,
         close:engine.close,

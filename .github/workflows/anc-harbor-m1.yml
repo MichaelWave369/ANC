@@ -1,0 +1,34 @@
+name: ANC HARBOR M1 pinned source inventory
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 857d2000248b801a154a7ade44af4de70b38f173
+          path: .harbor-source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Produce repeatable offline review inventory
+        run: |
+          mkdir -p build/harbor-m1
+          python -m validation.harbor_inventory_m1 --git-dir .harbor-source > build/harbor-m1/inventory.json
+          python -m validation.harbor_inventory_m1 --git-dir .harbor-source > /tmp/harbor-repeat.json
+          cmp build/harbor-m1/inventory.json /tmp/harbor-repeat.json
+          git rev-parse HEAD > build/harbor-m1/commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anc-harbor-m1-review
+          path: build/harbor-m1/

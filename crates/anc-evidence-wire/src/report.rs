@@ -22,11 +22,7 @@ pub fn snapshot_report(obs:&Observation)->Result<Value,&'static str>{
     }
     let mut rows=serde_json::Map::new();
     for p in prefixes{
-        let a=obs.mesh().query(&p);
-        rows.insert(p.to_string(),json!({"capacity":a.capacity,"reported_partial_leaves":a.reported_partial_leaves,
-            "unknown_leaves":a.unknown_leaves,"unscoped_leaves":a.unscoped_leaves,
-            "internal":flow(&a.internal),"incoming":flow(&a.incoming),"outgoing":flow(&a.outgoing),
-            "known_reported_net":a.known_reported_net(),"complete":a.complete()}));
+        rows.insert(p.to_string(),prefix_row(obs,&p));
     }
     Ok(json!({"canonical":std::str::from_utf8(obs.canonical()).map_err(|_|"canonical UTF-8 error")?,
         "digest":obs.digest(),"prefixes":rows,"allocated_nodes":obs.mesh().allocated_nodes(),
@@ -107,4 +103,57 @@ pub fn profile_report(wire:&[u8],context:&[u8],triples:Option<&[&str]>)
     Ok((encoded,json!({"context_ns":ns(context_ns)?,
         "observation_ns":ns(observation_ns)?,"graph_build_ns":ns(graph_ns)?,
         "report_ns":ns(report_ns)?,"serialize_ns":ns(serialize_ns)?})))
+}
+
+fn prefix_row(obs:&Observation,p:&Prefix)->Value{
+    let a=obs.mesh().query(p);
+    json!({"capacity":a.capacity,"reported_partial_leaves":a.reported_partial_leaves,
+        "unknown_leaves":a.unknown_leaves,"unscoped_leaves":a.unscoped_leaves,
+        "internal":flow(&a.internal),"incoming":flow(&a.incoming),"outgoing":flow(&a.outgoing),
+        "known_reported_net":a.known_reported_net(),"complete":a.complete()})
+}
+
+/// S1 output projection. Validate the whole observation first; never claim
+/// a selected aggregate proves coverage or authorizes disclosure.
+pub const MAX_PROJECTED_PREFIXES:usize=27;
+pub const MAX_PROJECTION_QUERY:usize=MAX_PROJECTED_PREFIXES*11-1;
+pub fn parse_projection_query(raw:&[u8])->Result<Vec<Prefix>,&'static str>{
+    if raw.is_empty()||raw.len()>MAX_PROJECTION_QUERY||!raw.is_ascii(){
+        return Err("invalid projection query bounds");
+    }
+    let text=std::str::from_utf8(raw).map_err(|_|"invalid query encoding")?;
+    let mut prefixes=std::collections::BTreeMap::new();
+    for part in text.split('\n'){
+        let b=part.as_bytes();
+        if b.len()<4||b.len()>10||(b.len()-4)%2!=0||&b[..4]!=b"root"{
+            return Err("invalid projection prefix");
+        }
+        let mut digits=Vec::new();
+        for pair in b[4..].chunks_exact(2){
+            if pair[0]!=b'/'||!(b'1'..=b'9').contains(&pair[1]){
+                return Err("invalid projection prefix");
+            }
+            digits.push(pair[1]-b'0');
+        }
+        if prefixes.len()>=MAX_PROJECTED_PREFIXES||prefixes.insert(part,Prefix::new(&digits)?).is_some(){
+            return Err("duplicate or excessive projection prefixes");
+        }
+    }
+    Ok(prefixes.into_values().collect())
+}
+
+/// Bounded report with no canonical snapshot, raw events or global counters.
+/// Snapshot digest is an observation identifier, not an inclusion proof.
+pub fn projected_snapshot_report(obs:&Observation,query:&[u8])->Result<Value,&'static str>{
+    let selected=parse_projection_query(query)?;
+    let mut rows=serde_json::Map::new();
+    let mut paths=Vec::new();
+    for prefix in selected{
+        let path=prefix.to_string();
+        rows.insert(path.clone(),prefix_row(obs,&prefix));
+        paths.push(path);
+    }
+    Ok(json!({"schema":"phi369.anc.snapshot.projection.s1.v1","snapshot_digest":obs.digest(),
+        "requested_prefixes":paths,"prefixes":rows,"projection_complete":false,
+        "authority_granted":false,"evidence_verified":false,"real_funds":false}))
 }

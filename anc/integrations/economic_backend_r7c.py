@@ -64,17 +64,20 @@ def _context_bytes(context):
     return json.dumps(asdict(context), separators=(",", ":"), ensure_ascii=True).encode("ascii")
 
 
+def _prefix_row(aggregate):
+    row = asdict(aggregate)
+    for direction in ("internal", "incoming", "outgoing"):
+        row[direction]["known_amount_sum"] = str(row[direction]["known_amount_sum"])
+    row.update(known_reported_net=str(aggregate.known_reported_net), complete=False)
+    return row
+
+
 def _python_mesh(wire, context):
     snap = parse_snapshot(wire, context=context)
     mesh = build_mesh(wire, context=context)
     rows = {}
     for prefix in PREFIXES:
-        aggregate = mesh.query(prefix)
-        row = asdict(aggregate)
-        for direction in ("internal", "incoming", "outgoing"):
-            row[direction]["known_amount_sum"] = str(row[direction]["known_amount_sum"])
-        row.update(known_reported_net=str(aggregate.known_reported_net), complete=False)
-        rows[prefix] = row
+        rows[prefix] = _prefix_row(mesh.query(prefix))
     return dict(canonical=snap.canonical_json.decode("ascii"), digest=snap.snapshot_digest,
                 prefixes=rows, allocated_nodes=len(mesh.nodes),
                 coverage_visits=mesh.coverage_visits, event_visits=mesh.event_visits,

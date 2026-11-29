@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 //! Experimental local Python interface. No signing, network or replay.
-use anc_evidence_wire::{parse_context,parse_snapshot,MAX_CONTEXT,MAX_WIRE,report::{snapshot_report,relational_report}};
+use anc_evidence_wire::{parse_context,parse_snapshot,MAX_CONTEXT,MAX_WIRE,report::{snapshot_report,relational_report,projected_snapshot_report,parse_projection_query}};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes,PyModule};
@@ -35,6 +35,19 @@ fn analyze_relations(wire:&Bound<'_,PyBytes>,context:&Bound<'_,PyBytes>,queries:
     Ok(relational_report(&obs,&triples).map_err(PyValueError::new_err)?.to_string())
 }
 
+/// Explicit output projection, same independently validated complete input.
+#[pyfunction]
+fn analyze_projection(wire:&Bound<'_,PyBytes>,context:&Bound<'_,PyBytes>,query:&Bound<'_,PyBytes>)->PyResult<String>{
+    let w=wire.as_bytes();let c=context.as_bytes();let q=query.as_bytes();
+    if w.is_empty()||w.len()>MAX_WIRE||c.is_empty()||c.len()>MAX_CONTEXT{
+        return Err(PyValueError::new_err("invalid input bounds"));
+    }
+    parse_projection_query(q).map_err(PyValueError::new_err)?;
+    let ctx=parse_context(c).map_err(PyValueError::new_err)?;
+    let obs=parse_snapshot(w,&ctx).map_err(PyValueError::new_err)?;
+    Ok(projected_snapshot_report(&obs,q).map_err(PyValueError::new_err)?.to_string())
+}
+
 #[pymodule]
 fn _anc_native(m:&Bound<'_,PyModule>)->PyResult<()>{
     m.add_function(wrap_pyfunction!(analyze_snapshot,m)?)?;
@@ -43,6 +56,8 @@ fn _anc_native(m:&Bound<'_,PyModule>)->PyResult<()>{
     // Build receipt: distinguish default Cargo dev/release assertions.
     // Not a general optimization-level or binary provenance attestation.
     m.add("DEBUG_ASSERTIONS",cfg!(debug_assertions))?;
+    m.add_function(wrap_pyfunction!(analyze_projection,m)?)?;
+    m.add("PROJECTION_API_VERSION","phi369.anc.python.s1.v1")?;
     m.add("API_VERSION","phi369.anc.python.r7a.v1")?;
     Ok(())
 }

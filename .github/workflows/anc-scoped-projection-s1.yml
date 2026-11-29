@@ -1,0 +1,44 @@
+name: ANC scoped projection S1
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reference projection and full-report reproduction
+        run: |
+          mkdir -p build/s1
+          python -m validation.native_convergence_r9d --backend python > build/s1/full-python.json
+          python -m validation.scoped_projection_s1 > build/s1/python.json
+      - run: python -m pip install maturin==1.8.3
+      - run: rustup toolchain install 1.85.0 --profile minimal
+      - run: cargo +1.85.0 fetch --locked --manifest-path crates/anc-python/Cargo.toml
+      - name: Build and install pinned release wheel
+        env:
+          RUSTUP_TOOLCHAIN: 1.85.0
+        run: |
+          python -m maturin build --release --locked --offline --manifest-path crates/anc-python/Cargo.toml --interpreter python --out build/s1/wheel
+          python -m pip install --no-deps --no-index --find-links build/s1/wheel anc-native==0.1.0
+          python -c 'import _anc_native, inspect; assert _anc_native.DEBUG_ASSERTIONS is False; assert inspect.isbuiltin(_anc_native.analyze_snapshot)'
+      - name: Native projection and full-report reproduction
+        run: |
+          python -m validation.native_convergence_r9d --backend rust > build/s1/full-rust.json
+          python -m validation.scoped_projection_s1 --native > build/s1/rust.json
+          git rev-parse HEAD > build/s1/commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anc-scoped-projection-s1
+          path: |
+            build/s1/*.json
+            build/s1/commit.txt

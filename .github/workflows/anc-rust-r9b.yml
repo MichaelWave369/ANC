@@ -1,0 +1,41 @@
+name: ANC Rust R9b phase and memory profiling
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install maturin==1.8.3
+      - run: rustup toolchain install 1.85.0 --profile minimal
+      - run: cargo +1.85.0 fetch --locked --manifest-path crates/anc-python/Cargo.toml
+      - run: cargo +1.85.0 fetch --locked --manifest-path crates/anc-evidence-wire/Cargo.toml
+      - run: cargo +1.85.0 build --release --locked --offline --manifest-path crates/anc-evidence-wire/Cargo.toml --example phase_probe
+      - name: Build isolated release wheel
+        env:
+          RUSTUP_TOOLCHAIN: 1.85.0
+        run: |
+          python -m maturin build --release --locked --offline --manifest-path crates/anc-python/Cargo.toml --interpreter python --out build/r9b/wheel
+          python -m pip install --no-deps --no-index --target build/r9b/install --find-links build/r9b/wheel anc-native==0.1.0
+      - name: Phase and RSS probes
+        run: |
+          mkdir -p build/r9b/receipts
+          python -m validation.rust_profile_r9b --install build/r9b/install --probe crates/anc-evidence-wire/target/release/examples/phase_probe > build/r9b/receipts/report.json
+          git rev-parse HEAD > build/r9b/receipts/commit.txt
+          rustc +1.85.0 -Vv > build/r9b/receipts/rustc.txt
+          cp crates/anc-python/Cargo.lock build/r9b/receipts/python-Cargo.lock
+          cp crates/anc-evidence-wire/Cargo.lock build/r9b/receipts/wire-Cargo.lock
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-r9b-profile
+          path: build/r9b/receipts/

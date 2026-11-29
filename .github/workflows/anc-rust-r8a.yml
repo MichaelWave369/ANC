@@ -21,11 +21,6 @@ jobs:
         with:
           node-version: '22'
       - run: rustup toolchain install 1.85.0 --profile minimal --target wasm32-unknown-unknown
-      - name: Resolve candidate lock if absent
-        run: |
-          if [ ! -f crates/anc-wasm/Cargo.lock ]; then
-            cargo +1.85.0 generate-lockfile --manifest-path crates/anc-wasm/Cargo.toml
-          fi
       - run: cargo +1.85.0 fetch --locked --manifest-path crates/anc-wasm/Cargo.toml
       - run: cargo +1.85.0 install wasm-bindgen-cli --version 0.2.100 --locked
       - run: cargo +1.85.0 build --release --target wasm32-unknown-unknown --locked --offline --manifest-path crates/anc-wasm/Cargo.toml

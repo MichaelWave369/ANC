@@ -45,6 +45,11 @@ fn parse_leaf_path(p:&str)->Result<Leaf,&'static str>{
 pub fn relational_report(obs:&Observation,triples:&[&str])->Result<Value,&'static str>{
     if triples.len()>27||triples.iter().any(|t|t.len()!=32){return Err("invalid triple query bounds");}
     let graph=obs.relational()?;
+    relational_report_with_graph(obs,&graph,triples)
+}
+/// Internal diagnostic seam: build the graph from this observation inside
+/// the same crate before timing report materialization.
+fn relational_report_with_graph(obs:&Observation,graph:&anc_relational::Graph,triples:&[&str])->Result<Value,&'static str>{
     let s=graph.structure();
     let junctions:Vec<_>=graph.junctions().map(|(&(a,b),j)|json!({
         "payer":path(a),"payee":path(b),"reports":j.reports,
@@ -66,4 +71,40 @@ pub fn relational_report(obs:&Observation,triples:&[&str])->Result<Value,&'stati
         "vertices_in_directed_cycles":s.vertices_in_directed_cycles},
         "junctions":junctions,"witnesses":witnesses,"authority_granted":graph.authority_granted(),
         "evidence_verified":obs.evidence_verified(),"real_funds":graph.real_funds()}))
+}
+
+/// Native-only phase probe. Durations include the specified phase work,
+/// not isolated kernel costs. No graph or observation supplied independently.
+#[cfg(not(target_arch="wasm32"))]
+pub fn profile_report(wire:&[u8],context:&[u8],triples:Option<&[&str]>)
+    ->Result<(String,Value),&'static str>{
+    use std::time::Instant;
+    let start=Instant::now();
+    let ctx=crate::parse_context(context)?;
+    let context_ns=start.elapsed().as_nanos();
+    let start=Instant::now();
+    let obs=crate::parse_snapshot(wire,&ctx)?;
+    let observation_ns=start.elapsed().as_nanos();
+    let mut graph_ns=0u128;
+    let (value,report_ns)=if let Some(triples)=triples{
+        if triples.len()>27||triples.iter().any(|t|t.len()!=32){return Err("invalid triple query bounds");}
+        let start=Instant::now();
+        let graph=obs.relational()?;
+        graph_ns=start.elapsed().as_nanos();
+        let start=Instant::now();
+        let value=relational_report_with_graph(&obs,&graph,triples)?;
+        (value,start.elapsed().as_nanos())
+    }else{
+        let start=Instant::now();
+        let value=snapshot_report(&obs)?;
+        (value,start.elapsed().as_nanos())
+    };
+    let start=Instant::now();
+    let encoded=value.to_string();
+    let serialize_ns=start.elapsed().as_nanos();
+    // Bounded durations fit u64 on supported hosts; convert explicitly.
+    let ns=|n:u128|u64::try_from(n).map_err(|_|"duration overflow");
+    Ok((encoded,json!({"context_ns":ns(context_ns)?,
+        "observation_ns":ns(observation_ns)?,"graph_build_ns":ns(graph_ns)?,
+        "report_ns":ns(report_ns)?,"serialize_ns":ns(serialize_ns)?})))
 }

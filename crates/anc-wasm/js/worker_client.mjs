@@ -7,20 +7,25 @@ function copyBytes(value,max,empty=false){
         throw new TypeError("bounded ordinary Uint8Array required");
     return new Uint8Array(value);
 }
-export async function createWorkerEngine(moduleBytes,{timeoutMs=30000}={}){
+export async function createWorkerEngine(moduleBytes,{timeoutMs=30000,signal}={}){
     if(!Number.isInteger(timeoutMs)||timeoutMs<1||timeoutMs>60000)
         throw new RangeError("timeout out of range");
+    if(signal!==undefined&&!(signal instanceof AbortSignal))
+        throw new TypeError("AbortSignal required");
+    if(signal?.aborted)throw new Error("worker aborted");
     const module=copyBytes(moduleBytes,16*1024*1024);
     const worker=new Worker(new URL("./worker.mjs",import.meta.url),{type:"module"});
     let active=null,closed=false,next=1;
     function close(reason="worker closed"){
         if(closed)return;
-        closed=true;worker.terminate();
+        closed=true;signal?.removeEventListener("abort",onAbort);worker.terminate();
         if(active){
             const p=active;active=null;clearTimeout(p.timer);
             p.reject(new Error(reason));
         }
     }
+    const onAbort=()=>close("worker aborted");
+    signal?.addEventListener("abort",onAbort,{once:true});
     worker.onerror=()=>close("worker transport error");
     worker.onmessageerror=()=>close("worker message decoding error");
     worker.onmessage=({data})=>{
@@ -63,7 +68,9 @@ export async function createWorkerEngine(moduleBytes,{timeoutMs=30000}={}){
         }catch(error){return Promise.reject(error);}
     }
     try{
+        if(signal?.aborted)onAbort();
         const version=await request("init",{module},[module.buffer]);
+        if(signal?.aborted||closed)throw new Error("worker closed during initialization");
         if(version!==VERSION)throw new Error("incompatible worker API");
         return Object.freeze({
             version,

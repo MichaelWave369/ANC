@@ -1,0 +1,131 @@
+{
+  "schema": "phi369.anc.native-convergence.evidence.v1",
+  "anc_baseline": {
+    "commit": "cfa485ffa5a1be87e8e35bf1ed4486c7e1e08e6c",
+    "tree": "f554ea1408346a54b45688c21740a3fabbe10336",
+    "workflow_count": 33
+  },
+  "phios": {
+    "pr": 453,
+    "run": 46211507362,
+    "anc_pin": "cfa485ffa5a1be87e8e35bf1ed4486c7e1e08e6c",
+    "tested_commit": "01e2dfad0738c98406665e1f641b2430d8ece47d",
+    "tested_tree": "0b4e6f769a5034997dbefa00bc4ddee4c9f86081",
+    "merged_commit": "11ee2bd90f35c0bc51841e5553bc67eb1b560fb3",
+    "merged_tree": "4d08a598546ddd5b4b4b222b23cfb565531bc3f4",
+    "full_tree_equivalence": false,
+    "compared_files": [
+      "phios/services/anc_observation.py",
+      "tests/test_anc_observation_r9c.py",
+      "scripts/anc_r9c_acceptance.py",
+      ".github/workflows/anc-r9c-observation.yml",
+      "docs/PHIOS_ANC_R9C_OBSERVATION.md",
+      "phios/mandala/contracts.py"
+    ],
+    "compared_file_contents_equal": true,
+    "rejected": 2
+  },
+  "artifacts": [
+    {
+      "stage": "r8a",
+      "repository": "MichaelWave369/ANC",
+      "run_id": 46198202547,
+      "artifact_id": 15284577048,
+      "report_path": "build/rust-r8a/report.json",
+      "report_sha256": "6eb1510cf2ab861f3e35b4981b992498b1b23f82f0b7d7b8ecad3013b5945583"
+    },
+    {
+      "stage": "r8b",
+      "repository": "MichaelWave369/ANC",
+      "run_id": 46202438122,
+      "artifact_id": 15286102603,
+      "report_path": "build/rust-r8b/report.json",
+      "report_sha256": "49f181ffb0d351728e5653859078a7927cf727ae4bb89e597fdeba49c2ed4f86"
+    },
+    {
+      "stage": "r8c",
+      "repository": "MichaelWave369/ANC",
+      "run_id": 46206415394,
+      "artifact_id": 15287553852,
+      "report_path": "build/rust-r8c/report.json",
+      "report_sha256": "8e078c146098bae7c753ceac47022f42cde206ab7a81ce9a7cd63a2ccf210779"
+    },
+    {
+      "stage": "r9a-windows",
+      "repository": "MichaelWave369/ANC",
+      "run_id": 46208962357,
+      "artifact_id": 15288734128,
+      "report_path": "receipts/report.json",
+      "report_sha256": "509193cb9a8c440b7ca4c7c617e5c5b75a85edf41d9155cabbe4f7402285635d"
+    },
+    {
+      "stage": "r9a-ubuntu",
+      "repository": "MichaelWave369/ANC",
+      "run_id": 46208962357,
+      "artifact_id": 15288204121,
+      "report_path": "receipts/report.json",
+      "report_sha256": "20ab919e3ebc14a9b2018cc95bba635fe4a8f8bb06997a410a230acd9d204004"
+    },
+    {
+      "stage": "r9b",
+      "repository": "MichaelWave369/ANC",
+      "run_id": 46210487644,
+      "artifact_id": 15289866824,
+      "report_path": "report.json",
+      "report_sha256": "e56dce59ed5ad83772b4b9507182709445c0b5a7818325476d1f9ca0fd44da14"
+    },
+    {
+      "stage": "r9c",
+      "repository": "MichaelWave369/PhiOS",
+      "run_id": 46211507362,
+      "artifact_id": 15289609519,
+      "report_path": "report.json",
+      "report_sha256": "eea57f7eb642a57a11609df9cb45a2639da292f49ad05a4c422413bd44a0cf7e"
+    }
+  ],
+  "locks": {
+    "crates/anc-python/Cargo.lock": "d500f7ed08d7d777e27c8f2d09d9b126119eeb38c84ac9a9ae27f9c1b4628eb5",
+    "crates/anc-evidence-wire/Cargo.lock": "0423b4a1c9e477e42d998e362412fe14789454937b3d129b9b423f74808062d0",
+    "crates/anc-wasm/Cargo.lock": "8ffdd04d107d7c3c5cba01bfa41b20716deedfab895afe8ef46bf71fd00f8557"
+  },
+  "wasm": {
+    "bytes": 342851,
+    "sha256": "4afec57b875f2c5070de9200efe47a9fe00abf6a881647185c5cbd3e505f705d"
+  },
+  "seed": 936,
+  "comparisons": [
+    {
+      "events": 9,
+      "operation": "snapshot",
+      "report_sha256": "4287b913818b956bbce454dc3121d300ef2ddffb7e9e68029762b662aa2b5263"
+    },
+    {
+      "events": 9,
+      "operation": "relations",
+      "report_sha256": "0bdb52cc1da3edbcfdea97d6af1cf87765fb598a9e65f943adc67c151f2f2902"
+    },
+    {
+      "events": 369,
+      "operation": "snapshot",
+      "report_sha256": "5356c0dd2e73b4f5704339ba67bb1e6ac2e4dc017f63be1f238bef7c6f987a4b"
+    },
+    {
+      "events": 369,
+      "operation": "relations",
+      "report_sha256": "bb274d5c1afd3898af3a3397852765adcb02c1adaf7810b7cd23cbf81ba40326"
+    },
+    {
+      "events": 4096,
+      "operation": "snapshot",
+      "report_sha256": "fd07af8008bd6df2bee41a548dd3a8793a6f2e5625346ec9cdad7522d259f9b9"
+    },
+    {
+      "events": 4096,
+      "operation": "relations",
+      "report_sha256": "0ad6789c4e613d8ddcc18c9d4642133f91f09dc9b3b94bca6925f9432ed43fa6"
+    }
+  ],
+  "authority_granted": false,
+  "evidence_verified": false,
+  "real_funds": false
+}

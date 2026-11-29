@@ -18,6 +18,14 @@ Useful review entry points:
 - [R9 reproducibility and remaining gates](ANC_ANCHOR_R9_VALIDATION.md)
 - [Agentora R5 PR](https://github.com/MichaelWave369/Agentora/pull/177)
 
+Native convergence review:
+- [Architecture, performance and reproduction package](ANC_RUST_NATIVE_R9D.md)
+- [Machine-readable evidence index](evidence/native-convergence-r9d.json)
+- [PhiOS read-only observation service](https://github.com/MichaelWave369/PhiOS/pull/453)
+
+The first joint exercise remains protocol conformance, not payment execution.
+Native computations are optional and nonauthorizing; no mandatory token.
+
 Requested non-sensitive conformance material:
 1. Pinned MPay spec version/commit and supported chain/asset/rail matrix.
 2. Synthetic or redacted quote, EIP-712 digest/signature, delegation and

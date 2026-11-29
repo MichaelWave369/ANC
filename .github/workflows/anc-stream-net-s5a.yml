@@ -1,0 +1,50 @@
+name: ANC S5a PhiStream PhiNet cross-repo lab
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: MichaelWave369/PhiStream
+          ref: a9ca0c9c77585b8b5e01f629a718dbf41456e125
+          path: .s5-phistream
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: MichaelWave369/PhiCloud
+          ref: 40cacb905af886491547774a67b473112fac328f
+          path: .s5-phicloud
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify cross-repository pins
+        run: |
+          git -C .s5-phistream rev-parse HEAD | grep -Fx a9ca0c9c77585b8b5e01f629a718dbf41456e125
+          git -C .s5-phicloud rev-parse HEAD | grep -Fx 40cacb905af886491547774a67b473112fac328f
+      - name: Install PhiStream CPU import dependencies only
+        run: |
+          python -m pip install numpy==2.2.6
+          python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+      - name: Execute cross-repository synthetic report study
+        run: |
+          mkdir -p build/s5a
+          PYTHONPATH="$PWD:$PWD/.s5-phistream:$PWD/.s5-phicloud" python -P -m validation.stream_net_s5a > build/s5a/report.json
+          git rev-parse HEAD > build/s5a/anc-commit.txt
+          git -C .s5-phistream rev-parse HEAD > build/s5a/phistream-commit.txt
+          git -C .s5-phicloud rev-parse HEAD > build/s5a/phicloud-commit.txt
+          python -m pip freeze > build/s5a/python-dependencies.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anc-stream-net-s5a
+          path: build/s5a/

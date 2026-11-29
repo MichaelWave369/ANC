@@ -9,13 +9,14 @@ self.onmessage=async ({data})=>{
             if(initialized)throw new Error("initialization already attempted");
             initialized=true;
             engine=await createEngine(data.module);
-            self.postMessage({id,ok:true,result:engine.version});
+            self.postMessage({id,ok:true,result:{version:engine.version,projectionVersion:engine.projectionVersion}});
             return;
         }
         if(!engine)throw new Error("worker not initialized");
         let result;
         if(data.op==="snapshot")result=engine.analyzeSnapshot(data.wire,data.context);
         else if(data.op==="relations")result=engine.analyzeRelations(data.wire,data.context,data.queries);
+        else if(data.op==="projection")result=engine.analyzeProjection(data.wire,data.context,data.queries);
         else throw new Error("unsupported operation");
         self.postMessage({id,ok:true,result});
     }catch(error){

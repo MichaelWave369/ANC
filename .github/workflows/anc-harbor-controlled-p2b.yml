@@ -1,0 +1,31 @@
+name: ANC HARBOR controlled convergence P2b
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  model-input-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_harbor_controlled_p2b.py -v
+      - name: Prepare hashed pilot inputs and capacity arithmetic fixtures
+        run: |
+          mkdir -p build/harbor-controlled-p2b
+          python -m validation.harbor_controlled_p2b --repo "$PWD" > build/harbor-controlled-p2b/report.json
+          python -m validation.harbor_controlled_p2b --repo "$PWD" > /tmp/harbor-controlled-p2b-repeat.json
+          cmp build/harbor-controlled-p2b/report.json /tmp/harbor-controlled-p2b-repeat.json
+          git rev-parse HEAD > build/harbor-controlled-p2b/commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anc-harbor-controlled-p2b
+          path: build/harbor-controlled-p2b/

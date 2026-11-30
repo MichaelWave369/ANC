@@ -1,0 +1,49 @@
+name: ANC HARBOR semantic Agentora R7
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  advisory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          repository: MichaelWave369/Agentora
+          ref: 13b6ad71e57771ae38c6cf8d519ce55a43d51440
+          path: _external/agentora
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: MichaelWave369/PhiCloud
+          ref: 40cacb905af886491547774a67b473112fac328f
+          path: _external/phicloud
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exercise actual pinned offline intake
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_external/agentora/scripts:${{ github.workspace }}/_external/phicloud
+        run: |
+          test "$(git -C _external/agentora rev-parse HEAD)" = "13b6ad71e57771ae38c6cf8d519ce55a43d51440"
+          test "$(git -C _external/phicloud rev-parse HEAD)" = "40cacb905af886491547774a67b473112fac328f"
+          test "$(git rev-parse 0f7f93a8756f40c143f40432d681ae76b2b9307b^{tree})" = "68c1ee55a32cad528992d6ed44b56de79971d585"
+          python -m unittest discover -s tests -p test_semantic_agentora_r7.py -v
+          mkdir -p build/semantic-r7
+          python -m validation.semantic_agentora_r7 --repo "$PWD" --observation validation/fixtures/muse_fixture_graph_r2.json > build/semantic-r7/report.json
+          python -m validation.semantic_agentora_r7 --repo "$PWD" --observation validation/fixtures/muse_fixture_graph_r2.json > /tmp/semantic-r7-repeat.json
+          cmp build/semantic-r7/report.json /tmp/semantic-r7-repeat.json
+          git rev-parse HEAD > build/semantic-r7/commit.txt
+          git -C _external/agentora rev-parse HEAD > build/semantic-r7/agentora-commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anc-harbor-semantic-r7
+          path: build/semantic-r7/

@@ -33,3 +33,16 @@ interface, not production dependency. No other repository changes.
 Scanner source SHA still unknown. This remains an exploratory local context
 comparison. No authorization, test omission, publication or payment.
 CI pending; next review actual raw measurements before any speed claims.
+
+## CI dependency correction
+
+Initial run 46362324131 (job 141660032559) passed all three framing tests
+but failed before measurement importing PhiStream: ModuleNotFoundError:
+No module named 'numpy'. PhiStream package initialization imports format
+and engine; use the already qualified S5a CPU import dependencies
+NumPy 2.2.6 and CPU-only PyTorch 2.6.0 alongside tiktoken 0.12.0.
+CI now explicitly smoke-tests both actual CPU staging modes and the
+reference tokenizer before the full study, rejects a CUDA-enabled torch
+build and records pip freeze and the actual PhiStream checkout SHA.
+No changes to benchmark algorithms, source pins, trials or acceptance gates;
+no new ANC runtime dependencies. Corrected run still requires verification.

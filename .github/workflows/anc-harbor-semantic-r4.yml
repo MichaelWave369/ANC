@@ -23,8 +23,38 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install CI-only tokenizer
-        run: python -m pip install 'tiktoken==0.12.0'
+      - name: Install CI-only tokenizer and PhiStream CPU import dependencies
+        run: |
+          python -m pip install 'tiktoken==0.12.0' 'numpy==2.2.6'
+          python -m pip install 'torch==2.6.0' --index-url https://download.pytorch.org/whl/cpu
+      - name: Verify real CPU staging import and tokenizer before benchmark
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_external/phistream
+          TIKTOKEN_CACHE_DIR: ${{ runner.temp }}/anc-r4-tokenizer
+        run: |
+          python - <<'PY'
+          import hashlib
+          import tempfile
+          from pathlib import Path
+          import numpy
+          import torch
+          import tiktoken
+          from phistream.pipeline import _cpu_trial, balanced_orders
+          assert torch.version.cuda is None, 'CPU-only torch required'
+          raw = b'R4 CPU import smoke test'
+          with tempfile.TemporaryDirectory() as tmp:
+              path = Path(tmp) / 'payload'
+              path.write_bytes(raw)
+              buffer = bytearray(len(raw))
+              for mode in ('pageable', 'pinned'):
+                  receipt = _cpu_trial(path, len(raw), hashlib.sha256(raw).hexdigest(), mode, buffer)
+                  assert receipt['checked'] is True and receipt['h2d'] is None
+              assert buffer == raw
+          enc = tiktoken.get_encoding('cl100k_base')
+          assert enc.decode_bytes(enc.encode_ordinary(raw.decode('ascii'))) == raw
+          assert len(balanced_orders(6, 369)) == 6
+          print('Pinned PhiStream CPU staging and tokenizer smoke passed')
+          PY
       - name: Check deterministic framing
         run: python -m unittest discover -s tests -p test_semantic_stream_r4.py -v
       - name: Measure actual pinned CPU staging and tokenizer output
@@ -36,6 +66,8 @@ jobs:
           mkdir -p build/semantic-r4
           python -m validation.semantic_stream_r4 --repo "$PWD" --observation validation/fixtures/muse_fixture_graph_r2.json > build/semantic-r4/report.json
           git rev-parse HEAD > build/semantic-r4/commit.txt
+          git -C _external/phistream rev-parse HEAD > build/semantic-r4/phistream-commit.txt
+          python -m pip freeze > build/semantic-r4/python-dependencies.txt
       - uses: actions/upload-artifact@v4
         with:
           name: anc-harbor-semantic-r4

@@ -1,0 +1,31 @@
+name: ANC HARBOR semantic Keyhole R3
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  traversal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_semantic_keyhole_r3.py -v
+      - name: Reproduce bounded context selection on observed topology
+        run: |
+          mkdir -p build/semantic-r3
+          python -m validation.semantic_keyhole_r3 --repo "$PWD" --observation validation/fixtures/muse_fixture_graph_r2.json > build/semantic-r3/report.json
+          python -m validation.semantic_keyhole_r3 --repo "$PWD" --observation validation/fixtures/muse_fixture_graph_r2.json > /tmp/semantic-r3-repeat.json
+          cmp build/semantic-r3/report.json /tmp/semantic-r3-repeat.json
+          git rev-parse HEAD > build/semantic-r3/commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anc-harbor-semantic-r3
+          path: build/semantic-r3/

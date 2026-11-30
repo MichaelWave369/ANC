@@ -1,0 +1,35 @@
+name: ANC HARBOR controlled convergence P1
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  graph-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_harbor_controlled_p1.py -v
+      - run: python -m pip install tiktoken==0.12.0
+      - name: Exercise all six local syntax smoke fixtures
+        env:
+          TIKTOKEN_CACHE_DIR: ${{ runner.temp }}/harbor-controlled-p1
+        run: |
+          mkdir -p build/harbor-controlled-p1
+          python -m validation.harbor_controlled_p1 --repo "$PWD" > build/harbor-controlled-p1/report.json
+          python -m validation.harbor_controlled_p1 --repo "$PWD" > /tmp/harbor-controlled-p1-repeat.json
+          cmp build/harbor-controlled-p1/report.json /tmp/harbor-controlled-p1-repeat.json
+          git rev-parse HEAD > build/harbor-controlled-p1/commit.txt
+          python -m pip freeze > build/harbor-controlled-p1/python-dependencies.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anc-harbor-controlled-p1
+          path: build/harbor-controlled-p1/

@@ -1,0 +1,54 @@
+name: ANC HARBOR semantic convergence R9
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  historical-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: MichaelWave369/PhiOS
+          ref: 60c7fa5917ba42db7eabcb49849d81843885a583
+          path: _external/phios
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: MichaelWave369/Agentora
+          ref: 13b6ad71e57771ae38c6cf8d519ce55a43d51440
+          path: _external/agentora
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: MichaelWave369/PhiCloud
+          ref: 40cacb905af886491547774a67b473112fac328f
+          path: _external/phicloud
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact historical R8 replay, not live interoperability
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_external/phios:${{ github.workspace }}/_external/agentora/scripts:${{ github.workspace }}/_external/phicloud
+        run: |
+          test "$(git -C _external/phios rev-parse HEAD)" = "60c7fa5917ba42db7eabcb49849d81843885a583"
+          test "$(git -C _external/agentora rev-parse HEAD)" = "13b6ad71e57771ae38c6cf8d519ce55a43d51440"
+          test "$(git -C _external/phicloud rev-parse HEAD)" = "40cacb905af886491547774a67b473112fac328f"
+          python -m unittest discover -s tests -p test_semantic_harbor_r9.py -v
+          mkdir -p build/semantic-r9
+          python -m validation.semantic_phios_r8 --repo "$PWD" --observation validation/fixtures/muse_fixture_graph_r2.json > build/semantic-r9/r8-replay.json
+          python -m validation.semantic_harbor_r9 --repo "$PWD" --replay build/semantic-r9/r8-replay.json > build/semantic-r9/report.json
+          git rev-parse HEAD > build/semantic-r9/commit.txt
+          cp docs/evidence/harbor-semantic-r9.json build/semantic-r9/manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anc-harbor-semantic-r9
+          path: build/semantic-r9/

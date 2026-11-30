@@ -1,0 +1,40 @@
+name: ANC HARBOR semantic PhiMemory9 R5
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  receipt-reuse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: MichaelWave369/PhiMemory9
+          ref: d6e5ab1bead458d9af37636d2e81782bf4314276
+          path: _external/phimemory9
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_semantic_memory_r5.py -v
+      - name: Exercise actual pinned fixture receipt lifecycle
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_external/phimemory9/src
+        run: |
+          test "$(git -C _external/phimemory9 rev-parse HEAD)" = "d6e5ab1bead458d9af37636d2e81782bf4314276"
+          mkdir -p build/semantic-r5
+          python -m validation.semantic_memory_r5 > build/semantic-r5/report.json
+          python -m validation.semantic_memory_r5 > /tmp/semantic-r5-repeat.json
+          cmp build/semantic-r5/report.json /tmp/semantic-r5-repeat.json
+          git rev-parse HEAD > build/semantic-r5/commit.txt
+          git -C _external/phimemory9 rev-parse HEAD > build/semantic-r5/phimemory9-commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anc-harbor-semantic-r5
+          path: build/semantic-r5/

@@ -1,0 +1,31 @@
+name: ANC HARBOR semantic context R1
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_semantic_context_r1.py -v
+      - name: Record pinned independent lexical baseline and anchor checks
+        run: |
+          mkdir -p build/semantic-r1
+          python -m validation.semantic_context_r1 --repo "$PWD" > build/semantic-r1/report.json
+          python -m validation.semantic_context_r1 --repo "$PWD" > /tmp/semantic-repeat.json
+          cmp build/semantic-r1/report.json /tmp/semantic-repeat.json
+          git rev-parse HEAD > build/semantic-r1/commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anc-harbor-semantic-r1
+          path: build/semantic-r1/

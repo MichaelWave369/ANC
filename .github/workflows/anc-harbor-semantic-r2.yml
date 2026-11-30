@@ -1,0 +1,31 @@
+name: ANC HARBOR semantic graph R2
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  observation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_semantic_graph_r2.py -v
+      - name: Validate observed graph and exploratory local context comparison
+        run: |
+          mkdir -p build/semantic-r2
+          python -m validation.semantic_graph_r2 --repo "$PWD" --observation validation/fixtures/muse_fixture_graph_r2.json > build/semantic-r2/report.json
+          python -m validation.semantic_graph_r2 --repo "$PWD" --observation validation/fixtures/muse_fixture_graph_r2.json > /tmp/semantic-r2-repeat.json
+          cmp build/semantic-r2/report.json /tmp/semantic-r2-repeat.json
+          git rev-parse HEAD > build/semantic-r2/commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anc-harbor-semantic-r2
+          path: build/semantic-r2/

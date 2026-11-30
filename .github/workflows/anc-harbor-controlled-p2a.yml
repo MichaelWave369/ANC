@@ -1,0 +1,31 @@
+name: ANC HARBOR controlled convergence P2a
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  scoring-rehearsal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_harbor_controlled_p2a.py -v
+      - name: Rehearse public pilot scoring on pinned source
+        run: |
+          mkdir -p build/harbor-controlled-p2a
+          python -m validation.harbor_controlled_p2a --repo "$PWD" > build/harbor-controlled-p2a/report.json
+          python -m validation.harbor_controlled_p2a --repo "$PWD" > /tmp/harbor-controlled-p2a-repeat.json
+          cmp build/harbor-controlled-p2a/report.json /tmp/harbor-controlled-p2a-repeat.json
+          git rev-parse HEAD > build/harbor-controlled-p2a/commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anc-harbor-controlled-p2a
+          path: build/harbor-controlled-p2a/

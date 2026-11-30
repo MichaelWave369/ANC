@@ -1,0 +1,181 @@
+{
+  "schema": "phi369.anc.harbor.pilot-rubric.draft.v1",
+  "source_commit": "1d9a6ddf9681cf14a6be9d57895c6833cd739d9d",
+  "scope": "PUBLIC_PILOT_ONLY",
+  "tasks": [
+    {
+      "task_id": "P01",
+      "items": [
+        {
+          "id": "fixture-shape",
+          "expected": "Fixture builds seeded synthetic wire and independent SnapshotContext.",
+          "path": "validation/economic_mesh_p3.py",
+          "start": 38,
+          "end": 54,
+          "critical": true
+        },
+        {
+          "id": "oracle-caller",
+          "expected": "Report calls fixture then compares mesh queries with flat oracle.",
+          "path": "validation/economic_mesh_p3.py",
+          "start": 57,
+          "end": 65,
+          "critical": false
+        },
+        {
+          "id": "backend-caller",
+          "expected": "BackendTests setUp directly calls fixture with seed and size.",
+          "path": "validation/rust_backend_r7c.py",
+          "start": 21,
+          "end": 23,
+          "critical": false
+        }
+      ]
+    },
+    {
+      "task_id": "P02",
+      "items": [
+        {
+          "id": "native-import",
+          "expected": "Missing native extension raises NativeUnavailable; version or callable incompatibility also raises.",
+          "path": "anc/integrations/economic_backend_r7c.py",
+          "start": 42,
+          "end": 50,
+          "critical": true
+        },
+        {
+          "id": "no-fallback",
+          "expected": "Explicit Python branch avoids extension; Rust calls native and propagates errors.",
+          "path": "anc/integrations/economic_backend_r7c.py",
+          "start": 87,
+          "end": 96,
+          "critical": true
+        },
+        {
+          "id": "native-flags",
+          "expected": "Native report must be a dict with three false authority/evidence/funds flags.",
+          "path": "anc/integrations/economic_backend_r7c.py",
+          "start": 53,
+          "end": 60,
+          "critical": false
+        }
+      ]
+    },
+    {
+      "task_id": "P03",
+      "items": [
+        {
+          "id": "contract",
+          "expected": "ThreatSignal is a slots dataclass with required identity, layer, category, severity and confidence fields.",
+          "path": "anc/core/models.py",
+          "start": 70,
+          "end": 83,
+          "critical": true
+        },
+        {
+          "id": "validation",
+          "expected": "Confidence bounds and known affected-face names are enforced.",
+          "path": "anc/core/models.py",
+          "start": 85,
+          "end": 92,
+          "critical": true
+        },
+        {
+          "id": "consumer",
+          "expected": "Injection detector constructs ThreatSignal with keyword fields and deduplicates results.",
+          "path": "anc/detectors/injection.py",
+          "start": 21,
+          "end": 40,
+          "critical": false
+        }
+      ]
+    },
+    {
+      "task_id": "P04",
+      "items": [
+        {
+          "id": "selection",
+          "expected": "Existing selection rejection tests exercise invalid queries and backend selections.",
+          "path": "validation/scoped_projection_s1.py",
+          "start": 17,
+          "end": 23,
+          "critical": true
+        },
+        {
+          "id": "failure",
+          "expected": "Existing tests cover native no-fallback and invalid whole-input rejection.",
+          "path": "validation/scoped_projection_s1.py",
+          "start": 25,
+          "end": 39,
+          "critical": true
+        },
+        {
+          "id": "parity",
+          "expected": "Run compares projected results with Python full report and, when native enabled, Rust parity.",
+          "path": "validation/scoped_projection_s1.py",
+          "start": 45,
+          "end": 64,
+          "critical": false
+        }
+      ]
+    },
+    {
+      "task_id": "P05",
+      "items": [
+        {
+          "id": "readmit",
+          "expected": "Admission checks exact permissions and wire/context hashes before cache lookup.",
+          "path": "validation/admitted_reuse_s5b.py",
+          "start": 26,
+          "end": 41,
+          "critical": true
+        },
+        {
+          "id": "identity",
+          "expected": "Cache key binds input, selection, backend, entire authority and source labels.",
+          "path": "validation/admitted_reuse_s5b.py",
+          "start": 62,
+          "end": 74,
+          "critical": true
+        },
+        {
+          "id": "reuse",
+          "expected": "Hit checks stored digest and receipt, miss calls projection service and enforces bounded eviction.",
+          "path": "validation/admitted_reuse_s5b.py",
+          "start": 75,
+          "end": 94,
+          "critical": false
+        }
+      ]
+    },
+    {
+      "task_id": "P06",
+      "items": [
+        {
+          "id": "permissions",
+          "expected": "Read requires actual AuthorityContext, base permission and exact selection permission.",
+          "path": "validation/semantic_phios_r8.py",
+          "start": 38,
+          "end": 43,
+          "critical": true
+        },
+        {
+          "id": "integrity",
+          "expected": "Trusted historical pin and size/hash checks precede parsing.",
+          "path": "validation/semantic_phios_r8.py",
+          "start": 44,
+          "end": 52,
+          "critical": true
+        },
+        {
+          "id": "non-authority",
+          "expected": "Read returns metadata with full regression required and execution/dispatch/write/merge/deploy flags false.",
+          "path": "validation/semantic_phios_r8.py",
+          "start": 67,
+          "end": 78,
+          "critical": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,384 @@
+{
+  "schema": "phi369.anc.muse-graph-observation.r2.v1",
+  "source_url": "https://musehub.ai/s/RxC3zmpg2rOzhkfV",
+  "source_commit": null,
+  "reported_commits": 143,
+  "graph": {
+    "focus": "validation/economic_mesh_p3.py::fixture",
+    "depth": 3,
+    "counts": {
+      "byDistance": {
+        "1": 23,
+        "2": 3
+      },
+      "files": 16,
+      "filesByDistance": {
+        "1": 16,
+        "2": 2
+      },
+      "tests": 4,
+      "total": 26,
+      "unresolved": 0
+    },
+    "limits": {
+      "nodes": 600
+    },
+    "truncated": false,
+    "unresolved": [],
+    "nodes": [
+      {
+        "id": 0,
+        "address": "validation/economic_mesh_p3.py::fixture",
+        "file": "validation/economic_mesh_p3.py",
+        "name": "fixture",
+        "kind": "function",
+        "distance": 0,
+        "test": false
+      },
+      {
+        "id": 1,
+        "address": "tests/test_economic_mesh_p3.py::MeshTests.test_all_prefixes_match_independent_flat_scan",
+        "file": "tests/test_economic_mesh_p3.py",
+        "name": "MeshTests.test_all_prefixes_match_independent_flat_scan",
+        "kind": "method",
+        "distance": 1,
+        "test": true
+      },
+      {
+        "id": 2,
+        "address": "tests/test_economic_mesh_p3.py::MeshTests.test_conservation_at_each_depth",
+        "file": "tests/test_economic_mesh_p3.py",
+        "name": "MeshTests.test_conservation_at_each_depth",
+        "kind": "method",
+        "distance": 1,
+        "test": true
+      },
+      {
+        "id": 3,
+        "address": "tests/test_economic_mesh_p3.py::MeshTests.test_full_729_address_scope",
+        "file": "tests/test_economic_mesh_p3.py",
+        "name": "MeshTests.test_full_729_address_scope",
+        "kind": "method",
+        "distance": 1,
+        "test": true
+      },
+      {
+        "id": 4,
+        "address": "validation/admitted_reuse_s5b.py::args",
+        "file": "validation/admitted_reuse_s5b.py",
+        "name": "args",
+        "kind": "function",
+        "distance": 1,
+        "test": false
+      },
+      {
+        "id": 5,
+        "address": "validation/economic_mesh_p3.py::report",
+        "file": "validation/economic_mesh_p3.py",
+        "name": "report",
+        "kind": "function",
+        "distance": 1,
+        "test": false
+      },
+      {
+        "id": 6,
+        "address": "validation/native_convergence_r9d.py::run",
+        "file": "validation/native_convergence_r9d.py",
+        "name": "run",
+        "kind": "function",
+        "distance": 1,
+        "test": false
+      },
+      {
+        "id": 7,
+        "address": "validation/projection_efficiency_s2.py::child",
+        "file": "validation/projection_efficiency_s2.py",
+        "name": "child",
+        "kind": "function",
+        "distance": 1,
+        "test": false
+      },
+      {
+        "id": 8,
+        "address": "validation/projection_efficiency_s2.py::run",
+        "file": "validation/projection_efficiency_s2.py",
+        "name": "run",
+        "kind": "function",
+        "distance": 1,
+        "test": false
+      },
+      {
+        "id": 9,
+        "address": "validation/rust_backend_r7c.py::BackendTests.setUp",
+        "file": "validation/rust_backend_r7c.py",
+        "name": "BackendTests.setUp",
+        "kind": "method",
+        "distance": 1,
+        "test": false
+      },
+      {
+        "id": 10,
+        "address": "validation/rust_backend_r7c.py::run",
+        "file": "validation/rust_backend_r7c.py",
+        "name": "run",
+        "kind": "function",
+        "distance": 1,
+        "test": false
+      },
+      {
+        "id": 11,
+        "address": "validation/rust_benchmark_r9a.py::child",
+        "file": "validation/rust_benchmark_r9a.py",
+        "name": "child",
+        "kind": "function",
+        "distance": 1,
+        "test": false
+      },
+      {
+        "id": 12,
+        "address": "validation/rust_mesh_r3a.py::run",
+        "file": "validation/rust_mesh_r3a.py",
+        "name": "run",
+        "kind": "function",
+        "distance": 1,
+        "test": false
+      },
+      {
+        "id": 13,
+        "address": "validation/rust_mesh_r3b.py::run",
+        "file": "validation/rust_mesh_r3b.py",
+        "name": "run",
+        "kind": "function",
+        "distance": 1,
+        "test": false
+      },
+      {
+        "id": 14,
+        "address": "validation/rust_profile_r9b.py::run",
+        "file": "validation/rust_profile_r9b.py",
+        "name": "run",
+        "kind": "function",
+        "distance": 1,
+        "test": false
+      },
+      {
+        "id": 15,
+        "address": "validation/rust_python_r7a.py::run",
+        "file": "validation/rust_python_r7a.py",
+        "name": "run",
+        "kind": "function",
+        "distance": 1,
+        "test": false
+      },
+      {
+        "id": 16,
+        "address": "validation/rust_python_r7b.py::run",
+        "file": "validation/rust_python_r7b.py",
+        "name": "run",
+        "kind": "function",
+        "distance": 1,
+        "test": false
+      },
+      {
+        "id": 17,
+        "address": "validation/rust_relational_r4b.py::run",
+        "file": "validation/rust_relational_r4b.py",
+        "name": "run",
+        "kind": "function",
+        "distance": 1,
+        "test": false
+      },
+      {
+        "id": 18,
+        "address": "validation/rust_wasm_r8a.py::run",
+        "file": "validation/rust_wasm_r8a.py",
+        "name": "run",
+        "kind": "function",
+        "distance": 1,
+        "test": false
+      },
+      {
+        "id": 19,
+        "address": "validation/scoped_projection_s1.py::Contract.test_invalid_whole_input",
+        "file": "validation/scoped_projection_s1.py",
+        "name": "Contract.test_invalid_whole_input",
+        "kind": "method",
+        "distance": 1,
+        "test": false
+      },
+      {
+        "id": 20,
+        "address": "validation/scoped_projection_s1.py::Contract.test_no_fallback",
+        "file": "validation/scoped_projection_s1.py",
+        "name": "Contract.test_no_fallback",
+        "kind": "method",
+        "distance": 1,
+        "test": false
+      },
+      {
+        "id": 21,
+        "address": "validation/scoped_projection_s1.py::Contract.test_selection_rejections",
+        "file": "validation/scoped_projection_s1.py",
+        "name": "Contract.test_selection_rejections",
+        "kind": "method",
+        "distance": 1,
+        "test": false
+      },
+      {
+        "id": 22,
+        "address": "validation/scoped_projection_s1.py::run",
+        "file": "validation/scoped_projection_s1.py",
+        "name": "run",
+        "kind": "function",
+        "distance": 1,
+        "test": false
+      },
+      {
+        "id": 23,
+        "address": "validation/stream_net_s5a.py::run",
+        "file": "validation/stream_net_s5a.py",
+        "name": "run",
+        "kind": "function",
+        "distance": 1,
+        "test": false
+      },
+      {
+        "id": 24,
+        "address": "tests/test_economic_mesh_p3.py::MeshTests.test_deterministic_report_and_visit_bound",
+        "file": "tests/test_economic_mesh_p3.py",
+        "name": "MeshTests.test_deterministic_report_and_visit_bound",
+        "kind": "method",
+        "distance": 2,
+        "test": true
+      },
+      {
+        "id": 25,
+        "address": "validation/admitted_reuse_s5b.py::controls",
+        "file": "validation/admitted_reuse_s5b.py",
+        "name": "controls",
+        "kind": "function",
+        "distance": 2,
+        "test": false
+      },
+      {
+        "id": 26,
+        "address": "validation/admitted_reuse_s5b.py::study",
+        "file": "validation/admitted_reuse_s5b.py",
+        "name": "study",
+        "kind": "function",
+        "distance": 2,
+        "test": false
+      }
+    ],
+    "edges": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        6,
+        0
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        0
+      ],
+      [
+        9,
+        0
+      ],
+      [
+        10,
+        0
+      ],
+      [
+        11,
+        0
+      ],
+      [
+        12,
+        0
+      ],
+      [
+        13,
+        0
+      ],
+      [
+        14,
+        0
+      ],
+      [
+        15,
+        0
+      ],
+      [
+        16,
+        0
+      ],
+      [
+        17,
+        0
+      ],
+      [
+        18,
+        0
+      ],
+      [
+        19,
+        0
+      ],
+      [
+        20,
+        0
+      ],
+      [
+        21,
+        0
+      ],
+      [
+        22,
+        0
+      ],
+      [
+        23,
+        0
+      ],
+      [
+        24,
+        5
+      ],
+      [
+        25,
+        4
+      ],
+      [
+        26,
+        4
+      ],
+      [
+        26,
+        25
+      ]
+    ]
+  }
+}

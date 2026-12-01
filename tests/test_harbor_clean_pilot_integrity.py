@@ -61,8 +61,8 @@ class Witness(unittest.TestCase):
         packets, entries = split_review(task, inputs, selected, results, key)
         return dict(census=census_report, start=dict(identity=identity, task_id=tid,
                     generation_requested=True, settings=SETTINGS),
-            pilot=dict(task_id=tid, order=order, private_run_key=key.hex()),
-            mapping=dict(identity=identity, task_id=tid, order=order, entries=entries),
+            pilot=dict(task_id=tid, order=list(order), private_run_key=key.hex()),
+            mapping=dict(identity=identity, task_id=tid, order=list(order), entries=entries),
             packet=dict(schema="phi369.anc.harbor.clean-public-pilot-review.v1", source_commit=PIN,
                         source_tree=TREE, packets=packets, human_quality_measured=False),
             summary=dict(schema="phi369.anc.harbor.clean-runtime.v1", identity=identity,
@@ -93,7 +93,10 @@ class Witness(unittest.TestCase):
                 if mode == "key": v["pilot"]["private_run_key"] = "0"*64
                 if mode == "hash": v["mapping"]["entries"][0]["token_ids_sha256"] = "0"*64
                 if mode == "count": v["summary"]["valid_responses"] = 1
-                if mode == "order": v["mapping"]["order"].reverse()
+                if mode == "order":
+                    v["mapping"]["order"].reverse()
+                    self.assertEqual(v["pilot"]["order"], original["pilot"]["order"])
+                    self.assertNotEqual(v["mapping"]["order"], v["pilot"]["order"])
                 if mode == "task": v["start"]["task_id"] = "P01"
                 if mode == "settings": v["start"]["settings"]["temperature"] = 1
                 if mode == "hold": v["mapping"]["entries"][0]["result"]["status"] = "NOT_RUN_AFTER_RUNTIME_FAILURE"

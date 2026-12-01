@@ -1,0 +1,35 @@
+name: ANC HARBOR clean baseline
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  clean-baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v tests.test_harbor_clean_baseline
+      - run: python -m pip install tiktoken==0.12.0
+      - name: Measure cleaned candidate corpus
+        env:
+          TIKTOKEN_CACHE_DIR: ${{ runner.temp }}/harbor-clean-baseline
+        run: |
+          mkdir -p build/harbor-clean-baseline
+          python -m validation.harbor_clean_baseline --repo . > build/harbor-clean-baseline/report.json
+          python -m validation.harbor_clean_baseline --repo . > /tmp/harbor-clean-repeat.json
+          cmp build/harbor-clean-baseline/report.json /tmp/harbor-clean-repeat.json
+          git rev-parse HEAD > build/harbor-clean-baseline/commit.txt
+          python -m pip freeze > build/harbor-clean-baseline/python-dependencies.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anc-harbor-clean-baseline
+          path: build/harbor-clean-baseline/

@@ -1,0 +1,93 @@
+{
+  "schema": "phi369.anc.harbor.controlled-convergence.clean-draft.v1",
+  "status": "PROPOSED_NOT_JOINTLY_APPROVED",
+  "source": {
+    "repository": "MichaelWave369/ANC",
+    "commit": "9a074bf23a3edd7df1584c4c1d07ff3d43b5216e",
+    "tree": "90a5384b1f123e2a8b2de91288137a929d3c4eb2",
+    "scope": "tracked regular UTF-8 Python blobs, excluding Phase II controlled benchmark harness and active scope guard with their tests; explicit exclusions, no working-tree files",
+    "max_files": 512,
+    "max_blob_bytes": 524288,
+    "max_total_bytes": 16777216,
+    "expected_files": 113,
+    "expected_source_bytes": 511322
+  },
+  "tokenizer": {
+    "package": "tiktoken",
+    "version": "0.12.0",
+    "encoding": "cl100k_base",
+    "method": "encode_ordinary",
+    "purpose": "reference payload count; actual model tokenizer recorded separately"
+  },
+  "framing": "sorted UTF-8 JSONL, compact sorted keys path/source, ensure_ascii=false, newline terminated",
+  "arms": [
+    "A_full_python",
+    "B_lexical_identifier",
+    "C_musehub_semantic",
+    "D_musehub_keyhole"
+  ],
+  "pilot_tasks": [
+    {
+      "id": "P01",
+      "category": "dependency_identification",
+      "symbol": "fixture",
+      "definition": "validation/economic_mesh_p3.py",
+      "prompt": "Identify how fixture is used by callers, distinguishing directly supported calls from uncertain relationships. Cite source paths and line ranges."
+    },
+    {
+      "id": "P02",
+      "category": "bug_diagnosis",
+      "symbol": "analyze_snapshot",
+      "definition": "anc/integrations/economic_backend_r7c.py",
+      "prompt": "Diagnose why requesting the Rust backend could fail when Python execution succeeds. Explain the actual failure paths and whether fallback is permitted. Cite source paths and line ranges."
+    },
+    {
+      "id": "P03",
+      "category": "change_impact",
+      "symbol": "ThreatSignal",
+      "definition": "anc/core/models.py",
+      "prompt": "Assess the impact of changing the ThreatSignal data contract. Identify consumers and compatibility risks supported by source evidence. Cite source paths and line ranges."
+    },
+    {
+      "id": "P04",
+      "category": "test_identification",
+      "symbol": "analyze_projection",
+      "definition": "anc/integrations/economic_projection_s1.py",
+      "prompt": "Identify existing tests or validation routines relevant to projection selection and backend parity. Distinguish existing coverage from recommended additional tests. Cite source paths and line ranges."
+    },
+    {
+      "id": "P05",
+      "category": "cross_module_reasoning",
+      "symbol": "SessionLab",
+      "definition": "validation/admitted_reuse_s5b.py",
+      "prompt": "Explain how the session reuse experiment connects admission, input identity and cached results across modules. Cite source paths and line ranges."
+    },
+    {
+      "id": "P06",
+      "category": "security_boundary",
+      "symbol": "read_advisory",
+      "definition": "validation/semantic_phios_r8.py",
+      "prompt": "Explain the advisory-read permission and integrity boundary, including what successful admission does not authorize. Cite source paths and line ranges."
+    }
+  ],
+  "confirmatory": {
+    "count": 30,
+    "categories": 6,
+    "per_category": 5,
+    "repetitions_proposed": 3,
+    "task_commitments": null,
+    "rubric_commitments": null,
+    "model": null,
+    "scanner_version": null,
+    "graph_export_contract": null,
+    "keyhole_policy": null,
+    "randomization_seed": null,
+    "reviewer_agreement": null
+  },
+  "execution_authorized": false,
+  "quality_evaluation_authorized": false,
+  "publication_approved": false,
+  "historical_protocol_commit": "1d9a6ddf9681cf14a6be9d57895c6833cd739d9d",
+  "scope_changed": true,
+  "graph_scan_received": false
+}

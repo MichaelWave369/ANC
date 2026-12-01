@@ -127,7 +127,7 @@ def smoke(task,index,bodies,*,source_commit=PIN,source_tree=TREE):
         source_commit=source_commit,source_tree=source_tree,task_id=task["id"],focus=root,
         direction="caller_to_callee",depth=DEPTH,truncated=False,
         unresolved=["Same-spelling calls only; binding and transitive discovery not performed."],
-        nodes=[index[a] for a in sorted([root,*candidates])],edges=[[a,root] for a in candidates])
+        nodes=[dict(index[a]) for a in sorted([root,*candidates])],edges=[[a,root] for a in candidates])
 
 def select(v,task,index,rows,*,source_commit=PIN,source_tree=TREE):
     nodes,reverse,distances=validate(v,task,index,source_commit=source_commit,source_tree=source_tree)

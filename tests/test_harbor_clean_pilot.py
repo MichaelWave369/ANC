@@ -22,7 +22,11 @@ class CleanPilot(unittest.TestCase):
         _,s=graph_for(self.task,self.idx,self.bodies,self.rows,v)
         self.assertFalse(s["scanner_provenance_verified"])
         self.assertFalse(s["edge_bindings_verified"])
+        address=v["nodes"][0]["address"]
+        expected=self.idx[address]["blob_sha256"]
+        self.assertIsNot(v["nodes"][0],self.idx[address])
         v["nodes"][0]["blob_sha256"]="0"*64
+        self.assertEqual(self.idx[address]["blob_sha256"],expected)
         with self.assertRaises(ValueError):graph_for(self.task,self.idx,self.bodies,self.rows,v)
     def test_batch_pin(self):
         v=dict(schema=BATCH_SCHEMA,source_commit=PIN,source_tree=TREE,receipts=[{"task_id":"P01"}])

@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
-import re
 import subprocess
 
 # Split the historical spellings so this guard does not itself reintroduce
@@ -13,7 +12,7 @@ RETIRED = (
     "anchor_"+"sim_v0", "anc/"+"continuity.py", "anc/"+"parallax_bridge.py",
     "anc/"+"report.py", "anc."+"continuity", "anc."+"parallax_bridge",
     "anc."+"report", "test_anc_"+"v02", "test_anc_"+"v03",
-    "docs/"+"infographics/", "ANC_"+"Whitepaper", "__"+"tiekat_version__",
+    "docs/"+"infographics/", "ANC_"+"Whitepaper", "__"+"tie"+"kat_version__",
 )
 NOTICE = "LICENSE_HISTORY.md"
 

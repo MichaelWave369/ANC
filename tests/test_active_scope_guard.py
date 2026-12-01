@@ -11,3 +11,10 @@ class ActiveScopeGuard(unittest.TestCase):
         self.assertTrue(hits("x.py", b"from anc." + b"continuity import foo"))
         self.assertTrue(hits("x.png", b"\x89PNG"))
         self.assertEqual(hits("anc/core/models.py", b"risk signals"), [])
+
+    def test_guard_and_test_source_do_not_self_flag(self):
+        from pathlib import Path
+        from validation import active_scope_guard
+        root = Path(__file__).resolve().parents[1]
+        for source in (Path(active_scope_guard.__file__), Path(__file__)):
+            self.assertEqual(hits(source.relative_to(root).as_posix(), source.read_bytes()), [])

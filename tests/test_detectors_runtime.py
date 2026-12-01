@@ -16,5 +16,5 @@ def test_runtime_detector_emits_anomaly_or_capture() -> None:
 
 
 def test_runtime_detector_benign_command_no_signal() -> None:
-    signals = detect_runtime_signals(["python anchor_sim_v0_3.py", "pytest -q"])
+    signals = detect_runtime_signals(["python -m unittest tests.test_economic_contract", "pytest -q"])
     assert signals == []

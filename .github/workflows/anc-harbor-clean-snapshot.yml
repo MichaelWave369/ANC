@@ -1,0 +1,35 @@
+name: ANC HARBOR clean snapshot
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v tests.test_harbor_clean_snapshot
+      - name: Create and independently recheck local snapshot
+        shell: bash
+        run: |
+          python -m validation.harbor_clean_snapshot --repo . --out "$RUNNER_TEMP/anc-review.zip"
+          python -m validation.harbor_clean_snapshot --repo . --verify "$RUNNER_TEMP/anc-review.zip"
+          python -m validation.harbor_clean_snapshot --repo . --out "$RUNNER_TEMP/anc-repeat.zip"
+          python -m validation.harbor_clean_snapshot --repo . --verify "$RUNNER_TEMP/anc-repeat.zip"
+          cmp "$RUNNER_TEMP/anc-review.zip" "$RUNNER_TEMP/anc-repeat.zip"
+      - name: Remove local review archives
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/anc-review.zip" "$RUNNER_TEMP/anc-repeat.zip"

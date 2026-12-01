@@ -1,4 +1,4 @@
-"""Core ANC trust-plane models and deterministic v69 topology-aware scoring."""
+"""Core ANC trust-plane models and deterministic topology-aware risk scoring."""
 
 from anc.core.decisions import recommend_action
 from anc.core.incidents import IncidentRecord

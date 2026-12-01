@@ -38,3 +38,14 @@ class ControlledP1(unittest.TestCase):
     def test_strict_json(self):
         for raw in (b'{"x":1,"x":2}',b'{"x":NaN}',b''):
             with self.assertRaises(ValueError):load(raw)
+
+    def test_smoke_receipt_mutation_cannot_change_reference_index(self):
+        node=self.v["nodes"][0]
+        address=node["address"]
+        original=dict(self.idx[address])
+        self.assertIsNot(node,self.idx[address])
+        node["blob_sha256"]="0"*64
+        self.assertEqual(self.idx[address],original)
+        with self.assertRaises(ValueError):validate(self.v,self.task,self.idx)
+        fresh=smoke(self.task,self.idx,self.bodies)
+        self.assertEqual(select(fresh,self.task,self.idx,self.rows)["full_paths"],["a.py","b.py"])

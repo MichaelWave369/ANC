@@ -69,11 +69,11 @@ def focus_for(task,index):
     if len(matches)!=1:raise ValueError("ambiguous pilot root")
     return matches[0]
 
-def validate(v,task,index):
+def validate(v,task,index,*,source_commit=PIN,source_tree=TREE):
     exact(v,"schema origin scanner_version source_commit source_tree task_id focus direction depth truncated unresolved nodes edges")
     if (v["schema"]!=SCHEMA or v["origin"] not in ("LOCAL_SYNTAX_SMOKE","EXTERNAL_OPERATOR_SUPPLIED")
             or type(v["scanner_version"]) is not str or not LABEL.fullmatch(v["scanner_version"])
-            or v["source_commit"]!=PIN or v["source_tree"]!=TREE or v["task_id"]!=task["id"]
+            or v["source_commit"]!=source_commit or v["source_tree"]!=source_tree or v["task_id"]!=task["id"]
             or v["focus"]!=focus_for(task,index) or v["direction"]!="caller_to_callee"
             or type(v["depth"]) is not int or v["depth"]!=DEPTH):
         raise ValueError("receipt identity or direction")
@@ -107,7 +107,7 @@ def validate(v,task,index):
         raise ValueError("unreachable or out-of-depth node")
     return nodes,reverse,distances
 
-def smoke(task,index,bodies):
+def smoke(task,index,bodies,*,source_commit=PIN,source_tree=TREE):
     root=focus_for(task,index)
     # Same-spelling AST Call candidates only; not resolved call bindings.
     # Exclude nested bodies from each scope so a call is not counted twice.
@@ -124,13 +124,13 @@ def smoke(task,index,bodies):
     candidates=sorted(a for a,n in bodies.items() if a!=root and calls(n))
     if len(candidates)>=MAX_NODES:raise ValueError("smoke exceeds node cap")
     return dict(schema=SCHEMA,origin="LOCAL_SYNTAX_SMOKE",scanner_version="ast-named-call-v1",
-        source_commit=PIN,source_tree=TREE,task_id=task["id"],focus=root,
+        source_commit=source_commit,source_tree=source_tree,task_id=task["id"],focus=root,
         direction="caller_to_callee",depth=DEPTH,truncated=False,
         unresolved=["Same-spelling calls only; binding and transitive discovery not performed."],
-        nodes=[index[a] for a in sorted([root,*candidates])],edges=[[a,root] for a in candidates])
+        nodes=[dict(index[a]) for a in sorted([root,*candidates])],edges=[[a,root] for a in candidates])
 
-def select(v,task,index,rows):
-    nodes,reverse,distances=validate(v,task,index)
+def select(v,task,index,rows,*,source_commit=PIN,source_tree=TREE):
+    nodes,reverse,distances=validate(v,task,index,source_commit=source_commit,source_tree=source_tree)
     root=v["focus"];frontier={root};chosen=[];files=set();used=0
     while frontier and len(chosen)<NODE_BUDGET:
         eligible=[]

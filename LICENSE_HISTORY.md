@@ -33,21 +33,22 @@ any incorporated third-party source even where the Git author is the repository
 owner. If needed, collect explicit rightsholder permission or retain
 per-file notices and original license terms.
 
-The README credits **Hemavit** for HQRMA/TIEKAT formulas and mathematical
-lineage. Continue that attribution. Mathematical ideas themselves may not be
-copyrighted, but written expressions, source code, images, and documents can
-carry separate rights. No claim of ownership of Hemavit's independent work
-is made by this MIT licensing change.
+Historical attribution: earlier ANC materials credited **Hemavit** for
+HQRMA/TIEKAT formulas and mathematical lineage. This record preserves
+that credit for historical material; it is not current project branding,
+an assertion of endorsement, a statement of present dependency, or a
+claim of ownership of independent work.
 
-Review the provenance of:
-- `docs/ANC_Whitepaper_v0_1_1a.docx`
-- `docs/infographics/` illustrations and any incorporated third-party
-  graphics, fonts, designs, or text
-- Any externally supplied formulas, text, model weights, or code
+The obsolete simulator implementations, associated tests, whitepaper
+and illustrations were removed from the active tree as a group. The
+[pre-cleanup Git snapshot](https://github.com/MichaelWave369/ANC/tree/06ccd37f84f070c4200153af93bb946dd723346c) retains them and their historical
+notices. Their separate rights remain subject to review before any
+redistribution of that snapshot or full history.
 
-Those materials are **not asserted to be MIT-licensed solely because the root
-software LICENSE changed**. Keep their separate rights or obtain permission
-before presenting them as MIT-licensed assets.
+Do not assume that removing names or files resolves the provenance of
+any retained code. Independently review retained implementations if
+there is a question about origin or licensing. No new right to
+relicense or publish historical third-party material is asserted here.
 
 ## Practical effect of MIT
 
